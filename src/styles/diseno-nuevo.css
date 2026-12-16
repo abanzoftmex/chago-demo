@@ -1,15 +1,106 @@
 /*
- * Diseño nuevo (función en prueba por negocio).
+ * Diseño nuevo (función en prueba por negocio) — dirección «Hoy primero».
  *
  * TODA regla de este archivo va acotada a [data-diseno="nuevo"], que AdminLayout
  * solo pone cuando el negocio lo tiene encendido (lib/diseno.js). Apagado, nada de
  * aquí coincide y la aplicación se ve exactamente igual que siempre.
  * Lo verifica tests/unit/diseno.test.mjs.
  *
- * Fase 0: solo el punto de anclaje. Los tokens de color, tipografía y componentes
- * llegan en la Fase 1, cuando se elija la propuesta del dashboard.
+ * Los tokens van en `:root:has([data-diseno="nuevo"])` y no en el contenedor del
+ * layout: diálogos, avisos y menús de react-select se pintan en <body>, fuera del
+ * layout, y también deben verse con el diseño nuevo.
+ *
+ * Fase 1: fundamentos. Tailwind v4 compila cada color a una variable
+ * (`bg-blue-600` → `var(--color-blue-600)`), así que reasignar las paletas aquí
+ * cambia toda la aplicación sin tocar los componentes:
+ *   gris  → piedra cálida (fondos, bordes, texto)
+ *   azul  → pino, el color de acción de la marca (botones, enlaces, foco)
+ *   verde, rojo, naranja… se quedan: significan entradas, salidas, avisos.
  */
 
-[data-diseno="nuevo"] {
-  --diseno: nuevo;
+:root:has([data-diseno="nuevo"]) {
+  /* Tokens semánticos (globals.css) */
+  --background: #fbfaf7;
+  --foreground: #1c1917;
+  --primary: #14532d;
+  --primary-foreground: #f0fdf4;
+  --secondary: #f3f0e8;
+  --secondary-foreground: #1c1917;
+  --muted: #f6f4ee;
+  --muted-foreground: #57514a;
+  --border: #e7e3da;
+  --input: #ffffff;
+  --ring: #1f6b45;
+
+  /* Gris → piedra cálida. 500 y más oscuros pasan 4.5:1 sobre blanco y sobre 50. */
+  --color-gray-50: #fbfaf7;
+  --color-gray-100: #f3f0e8;
+  --color-gray-200: #e7e3da;
+  --color-gray-300: #d6d1c6;
+  --color-gray-400: #a8a196;
+  --color-gray-500: #6e665b;
+  --color-gray-600: #57514a;
+  --color-gray-700: #433d37;
+  --color-gray-800: #2a2622;
+  --color-gray-900: #1c1917;
+  --color-gray-950: #0f0d0b;
+
+  /* Azul → pino. Blanco sobre 600 da 6.4:1. */
+  --color-blue-50: #f0f7f2;
+  --color-blue-100: #dcefe2;
+  --color-blue-200: #b9dec6;
+  --color-blue-300: #8cc5a2;
+  --color-blue-400: #57a57a;
+  --color-blue-500: #2f855a;
+  --color-blue-600: #1f6b45;
+  --color-blue-700: #14532d;
+  --color-blue-800: #0f4224;
+  --color-blue-900: #0b331c;
+  --color-blue-950: #062012;
+
+  /* Esquinas un poco más suaves */
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+
+  /* react-select (forms/treeSelectStyles.js): el foco deja el naranja por el pino */
+  --dn-select-foco: #1f6b45;
+  --dn-select-anillo: #1f6b4533;
+  --dn-select-borde: #d6d1c6;
+}
+
+:root:has([data-diseno="nuevo"]) body {
+  font-family: var(--font-dn-sans), system-ui, -apple-system, sans-serif;
+}
+
+:root:has([data-diseno="nuevo"]) ::selection {
+  background: #dcefe2;
+  color: #0b331c;
+}
+
+/* Cifras alineadas en columnas: montos que se leen de un vistazo */
+[data-diseno="nuevo"] table,
+[data-diseno="nuevo"] .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clases heredadas de globals.css con colores fijos */
+:root:has([data-diseno="nuevo"]) .btn-primary {
+  border-radius: 0.75rem;
+}
+:root:has([data-diseno="nuevo"]) .btn-primary:hover {
+  background: #0f4224;
+}
+:root:has([data-diseno="nuevo"]) .btn-secondary {
+  border-radius: 0.75rem;
+}
+:root:has([data-diseno="nuevo"]) .btn-secondary:hover {
+  background: #e7e3da;
+}
+:root:has([data-diseno="nuevo"]) .form-input {
+  border-radius: 0.75rem;
+}
+:root:has([data-diseno="nuevo"]) .form-input:focus {
+  box-shadow: 0 0 0 3px #1f6b4526;
 }

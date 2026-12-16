@@ -71,3 +71,16 @@ test('el CSS del diseño nuevo solo aplica bajo [data-diseno="nuevo"]', () => {
         }
     }
 });
+
+test('los react-select del árbol conservan sus colores de siempre con el diseño apagado', async () => {
+    // Sin el diseño nuevo las variables --dn-* no existen y el navegador usa el
+    // respaldo: tiene que ser exactamente el color que había antes.
+    const { treeSelectStyles } = await import('../../src/components/forms/treeSelectStyles.js');
+    const respaldo = (v) => (String(v).match(/var\(--dn-[a-z-]+, ([^)]+)\)/)?.[1] ?? v);
+    const conFoco = treeSelectStyles.control({}, { isFocused: true });
+    const sinFoco = treeSelectStyles.control({}, { isFocused: false });
+    assert.equal(respaldo(conFoco.borderColor), '#f97316');
+    assert.equal(respaldo(sinFoco.borderColor), '#D1D5DB');
+    assert.equal(conFoco.boxShadow.replace(/var\(--dn-[a-z-]+, ([^)]+)\)/, '$1'), '0 0 0 2px #f9731633');
+    assert.equal(respaldo(conFoco['&:hover'].borderColor), '#f97316');
+});

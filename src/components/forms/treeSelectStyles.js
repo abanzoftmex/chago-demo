@@ -9,10 +9,10 @@ export const treeSelectStyles = {
     ...provided,
     minHeight: "42px",
     fontSize: "14px",
-    borderColor: state.isFocused ? "#f97316" : "#D1D5DB",
-    boxShadow: state.isFocused ? "0 0 0 2px #f9731633" : "none",
+    borderColor: state.isFocused ? "var(--dn-select-foco, #f97316)" : "var(--dn-select-borde, #D1D5DB)",
+    boxShadow: state.isFocused ? "0 0 0 2px var(--dn-select-anillo, #f9731633)" : "none",
     "&:hover": {
-      borderColor: "#f97316",
+      borderColor: "var(--dn-select-foco, #f97316)",
     },
   }),
   valueContainer: (provided) => ({

@@ -1,10 +1,20 @@
 import { useState, useEffect } from "react";
+import { DM_Sans } from "next/font/google";
 import { useRouter } from "next/router";
 import { useAuth } from "../../context/AuthContextMultiTenant";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 import { useDisenoNuevo } from "../../lib/hooks/useDisenoNuevo";
 import { atributosDiseno } from "../../lib/diseno";
+
+// Tipografía del diseño nuevo. Sin precarga: un negocio con el diseño apagado
+// nunca la descarga (solo se usa con el flag encendido).
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  preload: false,
+});
 
 const AdminLayout = ({ children, title = "Dashboard", breadcrumbs = [] }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -27,6 +37,15 @@ const AdminLayout = ({ children, title = "Dashboard", breadcrumbs = [] }) => {
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
+
+  // La familia del diseño nuevo se expone en <html> para que también la usen
+  // diálogos, avisos y menús que se pintan fuera del layout (en <body>).
+  useEffect(() => {
+    if (!disenoNuevo) return;
+    const raiz = document.documentElement;
+    raiz.style.setProperty("--font-dn-sans", dmSans.style.fontFamily);
+    return () => raiz.style.removeProperty("--font-dn-sans");
+  }, [disenoNuevo]);
 
   // Redirect if not authenticated
   useEffect(() => {
