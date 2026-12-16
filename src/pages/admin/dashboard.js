@@ -25,6 +25,8 @@ import WeeklyBreakdownCombined from "../../components/reports/WeeklyBreakdownCom
 import WeeklyBreakdownEntradas from "../../components/reports/WeeklyBreakdownEntradas";
 import WeeklyBreakdownSalidas from "../../components/reports/WeeklyBreakdownSalidas";
 import { formatCurrency, formatCurrencyWithBadge, calculateTreeComparison } from "../../lib/utils/reportUtils";
+import { useDisenoNuevo } from "../../lib/hooks/useDisenoNuevo";
+import DashboardHoy from "../../components/dashboard/disenoNuevo/DashboardHoy";
 
 // Red de seguridad: si una consulta a Firestore se cuelga (típico en Safari con
 // WebChannel), esto garantiza que la promesa se resuelva/rechace y el spinner no
@@ -79,7 +81,8 @@ function groupTransactionsByDay(transactions, currentDate, soloPagados = false) 
 
 const Dashboard = () => {
   const { error, success } = useToast();
-  const { tenantInfo, user } = useAuth();
+  const { tenantInfo, user, checkPermission } = useAuth();
+  const disenoNuevo = useDisenoNuevo();
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState({
     entradas: 0,
@@ -483,6 +486,83 @@ const Dashboard = () => {
   const handleDateChange = (newDate) => {
     setCurrentDate(newDate);
   };
+
+  // Diseño nuevo («Hoy primero»): mismos datos y mismas cifras, otra forma de
+  // mostrarlos. Apagado, todo lo de abajo se pinta exactamente como siempre.
+  if (disenoNuevo) {
+    if (loading) {
+      return (
+        <AdminLayout title="Dashboard">
+          <div className="space-y-6" aria-busy="true" aria-label="Cargando">
+            <div className="h-10 w-2/3 animate-pulse rounded-2xl bg-gray-200" />
+            <div className="flex flex-wrap gap-6">
+              <div className="h-80 flex-[3_1_480px] animate-pulse rounded-3xl bg-gray-100" />
+              <div className="h-80 flex-[2_1_340px] animate-pulse rounded-3xl bg-gray-200" />
+            </div>
+          </div>
+        </AdminLayout>
+      );
+    }
+    return (
+      <AdminLayout title="Dashboard">
+        <DashboardHoy
+          user={user}
+          puedeCapturar={checkPermission("canManageTransactions")}
+          resumen={displaySummary}
+          soloPagados={soloPagados}
+          onCambiarModo={setSoloPagados}
+          fechaMes={currentDate}
+          nombreMes={currentMonthName}
+          onCambiarMes={handleDateChange}
+          transaccionesTodas={allTransactionsReport}
+          transaccionesDelMes={activeTx}
+          catalogos={{ generals, concepts, subconcepts, providers }}
+          cargando={loading}
+          onActualizar={loadDashboardData}
+          detalle={
+            <>
+              {activeStats && (
+                <>
+                  <TreeComparisonSection
+                    stats={activeStats}
+                    currentMonthName={currentMonthName}
+                    calculateTreeComparison={() => treeComparisonData}
+                    formatCurrency={formatCurrency}
+                    formatCurrencyWithBadge={formatCurrencyWithBadge}
+                    subconcepts={subconcepts}
+                    generals={generals}
+                    providers={providers}
+                    soloPagados={false}
+                  />
+                  {[WeeklyBreakdownCombined, WeeklyBreakdownEntradas, WeeklyBreakdownSalidas].map((Seccion, i) => (
+                    <Seccion
+                      key={i}
+                      stats={activeStats}
+                      currentMonthName={currentMonthName}
+                      transactions={activeTx}
+                      generals={generals}
+                      concepts={concepts}
+                      subconcepts={subconcepts}
+                      providers={providers}
+                      filters={filters}
+                      currentDate={currentDate}
+                      formatCurrency={formatCurrency}
+                      soloPagados={false}
+                      montosPagados={soloPagados}
+                    />
+                  ))}
+                </>
+              )}
+              {Object.keys(dailyChartData).length > 0 && (
+                <DailyTransactionsChart data={dailyChartData} monthName={currentMonthName} currentDate={currentDate} />
+              )}
+              {monthlyTrendsDisplay.length > 0 && <MonthlyTrendsChart data={monthlyTrendsDisplay} />}
+            </>
+          }
+        />
+      </AdminLayout>
+    );
+  }
 
   if (loading) {
     return (
