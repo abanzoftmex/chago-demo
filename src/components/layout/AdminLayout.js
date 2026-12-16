@@ -4,6 +4,7 @@ import { useRouter } from "next/router";
 import { useAuth } from "../../context/AuthContextMultiTenant";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
+import BarraSuperior from "./disenoNuevo/BarraSuperior";
 import { useDisenoNuevo } from "../../lib/hooks/useDisenoNuevo";
 import { atributosDiseno } from "../../lib/diseno";
 
@@ -64,6 +65,19 @@ const AdminLayout = ({ children, title = "Dashboard", breadcrumbs = [] }) => {
 
   if (!user) {
     return null;
+  }
+
+  // Diseño nuevo («Hoy primero»): barra superior con pestañas en lugar de
+  // Sidebar + Header. Apagado, se pinta el árbol de siempre, sin cambios.
+  if (disenoNuevo) {
+    return (
+      <div className="admin-layout flex h-screen flex-col bg-gray-50" {...atributosDiseno(true)}>
+        <BarraSuperior breadcrumbs={breadcrumbs} />
+        <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50">
+          <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">{children}</div>
+        </main>
+      </div>
+    );
   }
 
   return (
