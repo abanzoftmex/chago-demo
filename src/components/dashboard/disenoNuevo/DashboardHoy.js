@@ -102,9 +102,15 @@ export default function DashboardHoy({
         )}
       </div>
 
-      <div className="flex flex-wrap gap-6">
+      {/*
+        Dos columnas que no se estiran entre sí (cada tarjeta mide lo que su
+        contenido): a la izquierda las listas, a la derecha el mes. En móvil las
+        columnas se disuelven (contents) y el orden lo pone order-*.
+      */}
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_26rem]">
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
         {/* Por pagar */}
-        <Tarjeta className="min-w-0 flex-[3_1_480px]">
+        <Tarjeta className="order-1 min-w-0 lg:order-none">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="text-xl font-bold text-gray-900">Por pagar</h2>
             {pendientes.items.length > 0 && (
@@ -155,95 +161,8 @@ export default function DashboardHoy({
           )}
         </Tarjeta>
 
-        {/* El mes */}
-        <section className="flex min-w-0 flex-[2_1_340px] flex-col gap-5 rounded-3xl bg-primary p-6 text-primary-foreground sm:p-7">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-xl font-bold">
-              {nombreMes}
-              {esMesActual ? ", hasta hoy" : ""}
-            </h2>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => onCambiarMes(mesRelativo(-1))}
-                aria-label="Mes anterior"
-                className="flex size-10 items-center justify-center rounded-xl text-primary-foreground hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
-              >
-                <ChevronLeft className="size-5" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onCambiarMes(mesRelativo(1))}
-                aria-label="Mes siguiente"
-                className="flex size-10 items-center justify-center rounded-xl text-primary-foreground hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
-              >
-                <ChevronRight className="size-5" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <p className="text-sm text-green-100">{resumen.balance >= 0 ? "Te quedan" : "Te faltan"}</p>
-            <p className="text-5xl font-bold tracking-tight tabular-nums">{formatCurrency(Math.abs(resumen.balance))}</p>
-          </div>
-
-          {gastado !== null && (
-            <div>
-              <div className="h-3.5 overflow-hidden rounded-full bg-white/15" aria-hidden="true">
-                <div className="h-full rounded-full bg-amber-400" style={{ width: `${Math.min(gastado, 100)}%` }} />
-              </div>
-              <p className="mt-2.5 text-sm leading-relaxed text-green-50">
-                {gastado <= 100 ? (
-                  <>
-                    {soloPagados ? "Pagaste" : "Salió"} el <strong className="text-white">{gastado}%</strong> de lo que{" "}
-                    {soloPagados ? "cobraste" : "entró"}.
-                  </>
-                ) : (
-                  <>
-                    Salió <strong className="text-white">{gastado - 100}% más</strong> de lo que entró.
-                  </>
-                )}
-              </p>
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-white/10 px-4 py-3">
-              <p className="text-[13px] text-green-100">{soloPagados ? "Cobrado" : "Entró"}</p>
-              <p className="text-xl font-bold tabular-nums">{formatCurrency(resumen.entradas)}</p>
-              <p className="text-xs text-green-100">{resumen.entradasCount} movimientos</p>
-            </div>
-            <div className="rounded-2xl bg-white/10 px-4 py-3">
-              <p className="text-[13px] text-green-100">{soloPagados ? "Pagado" : "Salió"}</p>
-              <p className="text-xl font-bold tabular-nums">{formatCurrency(resumen.salidas)}</p>
-              <p className="text-xs text-green-100">{resumen.salidasCount} movimientos</p>
-            </div>
-          </div>
-
-          <div role="group" aria-label="Qué montos contar" className="mt-auto inline-flex self-start rounded-xl bg-white/10 p-1 text-sm">
-            {[
-              [false, "Todo lo registrado"],
-              [true, "Solo lo pagado"],
-            ].map(([valor, etiqueta]) => (
-              <button
-                key={etiqueta}
-                type="button"
-                aria-pressed={soloPagados === valor}
-                onClick={() => onCambiarModo(valor)}
-                className={`rounded-lg px-3 py-1.5 font-medium transition-colors ${
-                  soloPagados === valor ? "bg-white text-gray-900" : "text-green-50 hover:bg-white/10"
-                }`}
-              >
-                {etiqueta}
-              </button>
-            ))}
-          </div>
-        </section>
-      </div>
-
-      <div className="flex flex-wrap gap-6">
         {/* Lo último */}
-        <Tarjeta className="min-w-0 flex-[3_1_480px]">
+        <Tarjeta className="order-3 min-w-0 lg:order-none">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="text-xl font-bold text-gray-900">Lo último que se registró</h2>
             <Link href="/admin/transacciones/historial" className="whitespace-nowrap text-sm font-semibold text-blue-700 hover:underline">
@@ -291,8 +210,97 @@ export default function DashboardHoy({
           )}
         </Tarjeta>
 
+        </div>
+
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
+        {/* El mes */}
+        <section className="order-2 flex min-w-0 flex-col gap-5 rounded-3xl bg-primary p-6 text-primary-foreground sm:p-7 lg:order-none">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              {esMesActual && <p className="text-[13px] font-medium text-green-100">Este mes, hasta hoy</p>}
+              <h2 className="text-xl font-bold first-letter:uppercase">{nombreMes}</h2>
+            </div>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => onCambiarMes(mesRelativo(-1))}
+                aria-label="Mes anterior"
+                className="flex size-10 items-center justify-center rounded-xl text-primary-foreground hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
+              >
+                <ChevronLeft className="size-5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onCambiarMes(mesRelativo(1))}
+                aria-label="Mes siguiente"
+                className="flex size-10 items-center justify-center rounded-xl text-primary-foreground hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
+              >
+                <ChevronRight className="size-5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <div role="group" aria-label="Qué montos contar" className="-mt-1 inline-flex self-start rounded-xl bg-white/10 p-1 text-sm">
+            {[
+              [false, "Todo lo registrado"],
+              [true, "Solo lo pagado"],
+            ].map(([valor, etiqueta]) => (
+              <button
+                key={etiqueta}
+                type="button"
+                aria-pressed={soloPagados === valor}
+                onClick={() => onCambiarModo(valor)}
+                className={`rounded-lg px-3 py-1.5 font-medium transition-colors ${
+                  soloPagados === valor ? "bg-white text-gray-900" : "text-green-50 hover:bg-white/10"
+                }`}
+              >
+                {etiqueta}
+              </button>
+            ))}
+          </div>
+
+          <div>
+            <p className="text-sm text-green-100">{resumen.balance >= 0 ? "Te quedan" : "Te faltan"}</p>
+            <p className="text-4xl font-bold tracking-tight tabular-nums sm:text-5xl lg:text-4xl xl:text-5xl">{formatCurrency(Math.abs(resumen.balance))}</p>
+          </div>
+
+          {gastado !== null && (
+            <div>
+              <div className="h-3.5 overflow-hidden rounded-full bg-white/15" aria-hidden="true">
+                <div className="h-full rounded-full bg-amber-400" style={{ width: `${Math.min(gastado, 100)}%` }} />
+              </div>
+              <p className="mt-2.5 text-sm leading-relaxed text-green-50">
+                {gastado <= 100 ? (
+                  <>
+                    {soloPagados ? "Pagaste" : "Salió"} el <strong className="text-white">{gastado}%</strong> de lo que{" "}
+                    {soloPagados ? "cobraste" : "entró"}.
+                  </>
+                ) : (
+                  <>
+                    Salió <strong className="text-white">{gastado - 100}% más</strong> de lo que entró.
+                  </>
+                )}
+              </p>
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-white/10 px-4 py-3">
+              <p className="text-[13px] text-green-100">{soloPagados ? "Cobrado" : "Entró"}</p>
+              <p className="text-xl font-bold tabular-nums">{formatCurrency(resumen.entradas)}</p>
+              <p className="text-xs text-green-100">{resumen.entradasCount} movimientos</p>
+            </div>
+            <div className="rounded-2xl bg-white/10 px-4 py-3">
+              <p className="text-[13px] text-green-100">{soloPagados ? "Pagado" : "Salió"}</p>
+              <p className="text-xl font-bold tabular-nums">{formatCurrency(resumen.salidas)}</p>
+              <p className="text-xs text-green-100">{resumen.salidasCount} movimientos</p>
+            </div>
+          </div>
+
+        </section>
+
         {/* Dónde se va más */}
-        <section className="flex min-w-0 flex-[2_1_340px] flex-col gap-4 rounded-3xl bg-gray-100 p-6 sm:p-7">
+        <section className="order-4 flex min-w-0 flex-col gap-4 rounded-3xl bg-gray-100 p-6 sm:p-7 lg:order-none">
           <h2 className="text-xl font-bold text-gray-900">Dónde se va más</h2>
           {gastos.items.length === 0 ? (
             <p className="text-[15px] text-gray-600">Sin salidas en {nombreMes.toLowerCase()}.</p>
@@ -311,6 +319,7 @@ export default function DashboardHoy({
             ))
           )}
         </section>
+        </div>
       </div>
 
       {/* El detalle de siempre, a un clic */}
