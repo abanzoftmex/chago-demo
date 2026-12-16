@@ -2,6 +2,8 @@ import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/router";
 import AdminLayout from "../../../components/layout/AdminLayout";
 import AdvancedDateSelector from "../../../components/dashboard/AdvancedDateSelector";
+import { useDisenoNuevo } from "../../../lib/hooks/useDisenoNuevo";
+import EncabezadoPagina from "../../../components/layout/disenoNuevo/EncabezadoPagina";
 import { transactionService } from "../../../lib/services/transactionService";
 import { conceptService } from "../../../lib/services/conceptService";
 import { providerService } from "../../../lib/services/providerService";
@@ -108,6 +110,7 @@ const selectStyles = {
 const Historial = () => {
   const router = useRouter();
   const { tenantInfo } = useAuth();
+  const disenoNuevo = useDisenoNuevo();
 
   const tenantId = useMemo(() => tenantInfo?.id, [tenantInfo?.id]);
 
@@ -641,6 +644,23 @@ const Historial = () => {
       ]}
     >
       <div className="space-y-6">
+        {disenoNuevo ? (
+          <EncabezadoPagina
+            titulo="Historial"
+            descripcion={historialMonthLabel}
+            detalle="Consulta y filtra los movimientos del mes"
+            selectorMes={
+              <AdvancedDateSelector
+                currentDate={selectedDate}
+                onDateChange={handleDateChange}
+                onSuccess={() => {}}
+                onError={() => {}}
+                accentColor="gray"
+              />
+            }
+          />
+        ) : (
+        <>
         {/* Visual header */}
         <div className="bg-gradient-to-r from-slate-50 to-slate-100 rounded-xl p-6 border border-slate-200">
           <div className="flex items-center justify-between">
@@ -670,6 +690,8 @@ const Historial = () => {
             </div>
           </div>
         </div>
+        </>
+        )}
         {/* Filters */}
         <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
           <div className="p-4 space-y-3">
@@ -853,7 +875,7 @@ const Historial = () => {
           <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4 border-b border-gray-200">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center space-x-3">
-                <div className="p-2 bg-slate-600 rounded-lg">
+                <div data-ui="icono-seccion" className="p-2 bg-slate-600 rounded-lg">
                   <ClockIcon className="w-4 h-4 text-white" />
                 </div>
                 <div>
@@ -1003,6 +1025,7 @@ const Historial = () => {
                         <td className="px-4 py-3 whitespace-nowrap text-xs font-medium">
                           <button
                             onClick={() => handleViewDetails(transaction.id)}
+                            data-ui="accion-fila"
                             className="bg-orange-100 hover:bg-orange-200 text-orange-600 hover:text-orange-800 py-1.5 px-2.5 rounded-md transition-colors cursor-pointer"
                             title="Ver detalles"
                           >
