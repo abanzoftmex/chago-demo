@@ -248,3 +248,22 @@
   max-width: none;
   padding: 0;
 }
+
+/* Pagos dentro de su tarjeta (detalle de transacción): lista llana, sin caja dentro de caja */
+[data-diseno="nuevo"] [data-ui="lista-pagos"] {
+  border-width: 1px 0 0;
+  border-color: var(--color-gray-100);
+  border-radius: 0;
+}
+[data-diseno="nuevo"] [data-ui="lista-pagos"] > div > div {
+  padding-left: 0;
+  padding-right: 0;
+}
+/* Fila de pago: en pantallas angostas las acciones bajan de renglón en vez de cortarse */
+[data-diseno="nuevo"] [data-ui="lista-pagos"] > div > div > div {
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+[data-diseno="nuevo"] [data-ui="lista-pagos"] > div > div > div > div:last-child {
+  margin-left: 0;
+}

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { paymentService } from "../../lib/services/paymentService";
 import { useAuth } from "../../context/AuthContextMultiTenant";
 import FileUpload from "../ui/FileUpload";
@@ -20,6 +20,12 @@ const PaymentManager = ({
   onPaymentUpdate,
   provider,
   transaction,
+  // Diseño nuevo: la página ya muestra el resumen arriba y tiene su propio botón
+  // «Registrar pago». Sin estas props el componente se comporta como siempre.
+  ocultarResumen = false,
+  abrirFormulario = 0,
+  ocultarBotonRegistrar = false,
+  titulo = "Historial de Pagos",
 }) => {
   const { checkPermission, userRole, tenantInfo } = useAuth();
   const tenantId = useMemo(() => tenantInfo?.id, [tenantInfo?.id]);
@@ -43,6 +49,7 @@ const PaymentManager = ({
   const [payments, setPayments] = useState([]);
   const [paymentSummary, setPaymentSummary] = useState(null);
   const [showForm, setShowForm] = useState(false);
+  const formularioRef = useRef(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [toast, setToast] = useState(null);
@@ -98,6 +105,19 @@ const PaymentManager = ({
       loadPaymentData();
     }
   }, [loadPaymentData, transactionId]);
+
+  // La página pide abrir el formulario (diseño nuevo): cada valor nuevo lo abre.
+  useEffect(() => {
+    if (abrirFormulario > 0 && canRegisterPayments && !isPosLocked) setShowForm(true);
+  }, [abrirFormulario, canRegisterPayments, isPosLocked]);
+
+  // Al abrirlo desde arriba de la página, llevar la vista al formulario.
+  useEffect(() => {
+    if (abrirFormulario > 0 && showForm) {
+      formularioRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      formularioRef.current?.querySelector("input")?.focus({ preventScroll: true });
+    }
+  }, [abrirFormulario, showForm]);
 
   // Format number with commas helper function
   const formatNumberWithCommas = (value) => {
@@ -528,7 +548,7 @@ const PaymentManager = ({
   return (
     <div className="space-y-6">
       {/* Resumen General */}
-      {paymentSummary && (
+      {paymentSummary && !ocultarResumen && (
         <div className="bg-gray-50 rounded-lg p-4">
           <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">
             Resumen General
@@ -566,15 +586,16 @@ const PaymentManager = ({
       <div className="space-y-4">
         <div className="flex justify-between items-center">
           <h3 className="text-base font-semibold text-gray-900">
-            Historial de Pagos
+            {titulo}
             {payments.length > 0 && (
               <span className="ml-2 text-xs font-medium text-gray-500 bg-gray-100 rounded-full px-2 py-0.5">
                 {payments.length}
               </span>
             )}
           </h3>
-          {canRegisterPayments && !isPosLocked && paymentSummary && paymentSummary.balance > 0 && (
+          {canRegisterPayments && !isPosLocked && !ocultarBotonRegistrar && paymentSummary && paymentSummary.balance > 0 && (
             <button
+              data-ui="boton-principal"
               onClick={() => setShowForm(!showForm)}
               className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
             >
@@ -585,7 +606,7 @@ const PaymentManager = ({
 
         {/* Payment Form */}
         {showForm && (
-          <div className="bg-white border border-gray-200 rounded-lg p-6">
+          <div ref={formularioRef} className="bg-white border border-gray-200 rounded-lg p-6">
             <h4 className="text-base font-medium text-gray-900 mb-4">Nuevo Pago</h4>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -709,7 +730,7 @@ const PaymentManager = ({
 
         {/* Payments List */}
         {payments.length > 0 && (
-          <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+          <div data-ui="lista-pagos" className="bg-white border border-gray-200 rounded-lg overflow-hidden">
             <div className="divide-y divide-gray-200">
               {payments.map((payment) => (
                 <div key={payment.id} className="p-6">
@@ -780,6 +801,7 @@ const PaymentManager = ({
                     <div className="ml-4 flex items-center gap-2">
                       {canRegisterPayments && !payment.locked && (
                         <button
+                          data-ui="accion-fila"
                           onClick={() => handleEditPayment(payment)}
                           className="inline-flex items-center px-2.5 py-1.5 text-xs font-medium rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition-colors"
                           title="Editar pago"
@@ -792,6 +814,7 @@ const PaymentManager = ({
                       )}
                       {canDeletePayments && !payment.locked && (
                         <button
+                          data-ui="accion-fila-peligro"
                           onClick={() => handleDeletePayment(payment)}
                           className="inline-flex items-center px-2.5 py-1.5 text-xs font-medium rounded-md bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition-colors"
                           title="Eliminar pago"
