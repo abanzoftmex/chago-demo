@@ -3,12 +3,15 @@ import { useRouter } from "next/router";
 import { useAuth } from "../../context/AuthContextMultiTenant";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
+import { useDisenoNuevo } from "../../lib/hooks/useDisenoNuevo";
+import { atributosDiseno } from "../../lib/diseno";
 
 const AdminLayout = ({ children, title = "Dashboard", breadcrumbs = [] }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const { user, loading } = useAuth();
+  const disenoNuevo = useDisenoNuevo();
   const router = useRouter();
 
   // Check if mobile
@@ -45,7 +48,7 @@ const AdminLayout = ({ children, title = "Dashboard", breadcrumbs = [] }) => {
   }
 
   return (
-    <div className="admin-layout flex h-screen bg-gray-50">
+    <div className="admin-layout flex h-screen bg-gray-50" {...atributosDiseno(disenoNuevo)}>
       {/* Sidebar */}
       <Sidebar
         isOpen={sidebarOpen}

@@ -9,6 +9,7 @@
 import admin, { assertAdminInitialized } from "../../../lib/firebase/firebaseAdmin";
 import { verifySetupSessionCookie } from "../../../lib/server/setupSession";
 import { PRESERVED_COLLECTIONS } from "../../../lib/server/tenantBackupService";
+import { experimentosDe } from "../../../lib/diseno";
 
 export const config = { maxDuration: 60 };
 
@@ -85,6 +86,7 @@ export default async function handler(req, res) {
         ownerUid: tenantData.ownerUid || null,
         createdAt: toIso(tenantData.createdAt),
         updatedAt: toIso(tenantData.updatedAt),
+        experimentos: experimentosDe(tenantData),
       },
       members,
       collections,

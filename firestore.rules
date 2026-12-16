@@ -88,8 +88,13 @@ service cloud.firestore {
     // Colección de tenants - Solo los miembros pueden leer la info del tenant
     match /tenants/{tenantId} {
       allow read: if isActiveTenantMember(tenantId);
-      allow create: if isAuthenticated(); // Permitir crear tenant durante registro
-      allow update: if isAdminOfTenant(tenantId);
+      // `experimentos` (funciones en prueba, p. ej. el diseño nuevo) es de la
+      // plataforma: solo lo escribe el superadmin con el Admin SDK. Nadie lo pone
+      // al crear su negocio ni lo cambia después desde el navegador.
+      allow create: if isAuthenticated() // Permitir crear tenant durante registro
+        && !('experimentos' in request.resource.data);
+      allow update: if isAdminOfTenant(tenantId)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['experimentos']);
       allow delete: if isTenantOwner(tenantId); // Solo el dueño puede eliminar el tenant
 
       // ===== SUBCOLECCIÓN: MEMBERS =====

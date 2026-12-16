@@ -225,6 +225,21 @@ await t(G4, "contador NO los guarda — por eso Configuración es solo de admin"
 await t(G4, "pero cualquier miembro los LEE (los usa el formulario al notificar)", () => assertSucceeds(getDoc(doc(asViewer, `tenants/${T}/settings`, "emails"))));
 await t(G4, "la configuracion RAIZ queda cerrada: los correos son de cada tenant", () => assertFails(getDoc(doc(asAdmin, "settings", "emails"))));
 
+// ── Grupo 5: funciones en prueba (diseño nuevo) ─────────────────────────
+// `experimentos` lo decide la plataforma, no el negocio.
+const G5 = "Experimentos";
+await t(G5, "admin NO puede encenderse el diseño nuevo desde el navegador", () => assertFails(updateDoc(doc(asAdmin, "tenants", T), { "experimentos.disenoNuevo": true })));
+await t(G5, "admin NO puede reemplazar el mapa de experimentos", () => assertFails(setDoc(doc(asAdmin, "tenants", T), { experimentos: { disenoNuevo: true } }, { merge: true })));
+await t(G5, "admin SÍ sigue pudiendo editar su negocio (otros campos)", () => assertSucceeds(updateDoc(doc(asAdmin, "tenants", T), { name: "Negocio renombrado" })));
+await t(G5, "nadie crea un negocio con experimentos ya encendidos", () => assertFails(setDoc(doc(asOutsider, "tenants", "nuevoConFlag"), { ownerUid: OUTSIDER, experimentos: { disenoNuevo: true } })));
+await t(G5, "crear un negocio normal sigue funcionando", () => assertSucceeds(setDoc(doc(asOutsider, "tenants", "nuevoNormal"), { ownerUid: OUTSIDER, nombreEmpresa: "Nuevo" })));
+await testEnv.withSecurityRulesDisabled(async (ctx) => {
+  await setDoc(doc(ctx.firestore(), "tenants", T), { experimentos: { disenoNuevo: true } }, { merge: true });
+});
+await t(G5, "con el flag ya puesto, el admin sigue editando otros campos", () => assertSucceeds(updateDoc(doc(asAdmin, "tenants", T), { name: "Otra vez" })));
+await t(G5, "y NO puede apagarlo él mismo", () => assertFails(updateDoc(doc(asAdmin, "tenants", T), { "experimentos.disenoNuevo": false })));
+await t(G5, "cualquier miembro lee el flag (lo usa el layout)", () => assertSucceeds(getDoc(doc(asViewer, "tenants", T))));
+
 await testEnv.cleanup();
 
 let group = "";

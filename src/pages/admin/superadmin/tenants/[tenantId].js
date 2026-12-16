@@ -26,6 +26,7 @@ import { useSuperAdmin } from "../../../../components/superadmin/SuperAdminConte
 import { useBackups } from "../../../../components/superadmin/hooks/useBackups";
 import { BackupConfirmDialog } from "../../../../components/superadmin/BackupConfirmDialog";
 import { AccesoCompartidoCard } from "../../../../components/superadmin/AccesoCompartidoCard";
+import { ExperimentosCard } from "../../../../components/superadmin/ExperimentosCard";
 import {
   Card,
   CardContent,
@@ -567,6 +568,19 @@ function TenantDetailContent() {
                 onResult={setResult}
                 onSessionExpired={sessionExpired}
                 style={{ animationDelay: "0.245s" }}
+              />
+
+              {/* Funciones en prueba: el diseño nuevo, por negocio */}
+              <ExperimentosCard
+                tenantId={tenantId}
+                nombreNegocio={tenant?.nombreEmpresa}
+                experimentos={tenant?.experimentos}
+                onCambio={(experimentos) =>
+                  setDetails((prev) => (prev ? { ...prev, tenant: { ...prev.tenant, experimentos } } : prev))
+                }
+                onResult={setResult}
+                onSessionExpired={sessionExpired}
+                style={{ animationDelay: "0.25s" }}
               />
 
               {/* Zona de riesgo */}

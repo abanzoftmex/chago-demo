@@ -1,0 +1,15 @@
+/*
+ * Diseño nuevo (función en prueba por negocio).
+ *
+ * TODA regla de este archivo va acotada a [data-diseno="nuevo"], que AdminLayout
+ * solo pone cuando el negocio lo tiene encendido (lib/diseno.js). Apagado, nada de
+ * aquí coincide y la aplicación se ve exactamente igual que siempre.
+ * Lo verifica tests/unit/diseno.test.mjs.
+ *
+ * Fase 0: solo el punto de anclaje. Los tokens de color, tipografía y componentes
+ * llegan en la Fase 1, cuando se elija la propuesta del dashboard.
+ */
+
+[data-diseno="nuevo"] {
+  --diseno: nuevo;
+}

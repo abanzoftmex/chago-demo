@@ -1,5 +1,6 @@
 import "@/styles/globals.css";
 import "react-datepicker/dist/react-datepicker.css";
+import "@/styles/diseno-nuevo.css";
 import { AuthProvider } from "../context/AuthContextMultiTenant";
 import { ToastProvider } from "../components/ui/Toast";
 import ErrorBoundary from "../components/ErrorBoundary";
