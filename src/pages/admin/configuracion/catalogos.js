@@ -3,6 +3,8 @@ import { useRouter } from "next/router";
 import AdminLayout from "../../../components/layout/AdminLayout";
 import ProtectedRoute from "../../../components/auth/ProtectedRoute";
 import { useAuth } from "../../../context/AuthContextMultiTenant";
+import { useDisenoNuevo } from "../../../lib/hooks/useDisenoNuevo";
+import EncabezadoPagina, { BotonSecundario } from "../../../components/layout/disenoNuevo/EncabezadoPagina";
 import { useToast } from "../../../components/ui/Toast";
 import { generalService } from "../../../lib/services/generalService";
 import { conceptService } from "../../../lib/services/conceptService";
@@ -118,6 +120,7 @@ const CatalogosPage = () => {
     isLegacyUser,
     checkPermission,
   } = useAuth();
+  const disenoNuevo = useDisenoNuevo();
   const router = useRouter();
   const toast = useToast();
   
@@ -768,7 +771,25 @@ const CatalogosPage = () => {
         ]}
       >
         <div className="space-y-6">
-          {/* Header */}
+          {disenoNuevo ? (
+            <EncabezadoPagina
+              titulo="Gestión de catálogos"
+              descripcion="Exporta e importa todos los catálogos del negocio"
+              acciones={
+                <>
+                  <BotonSecundario onClick={exportAllCatalogs} disabled={loading}>
+                    <ArrowDownTrayIcon className="size-4" aria-hidden="true" />
+                    Exportar todo (JSON)
+                  </BotonSecundario>
+                  <BotonSecundario onClick={() => setShowImportModal(true)} disabled={loading}>
+                    <ArrowUpTrayIcon className="size-4" aria-hidden="true" />
+                    Importar todo
+                  </BotonSecundario>
+                </>
+              }
+            />
+          ) : (
+          /* Header */
           <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl p-6 border border-blue-200">
             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
               <div className="flex items-center space-x-4">
@@ -805,6 +826,7 @@ const CatalogosPage = () => {
               </div>
             </div>
           </div>
+          )}
 
           {/* Catálogos individuales */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -822,10 +844,10 @@ const CatalogosPage = () => {
                 className="bg-white rounded-xl border border-gray-200 shadow-lg p-6"
               >
                 <div className="flex items-center justify-between mb-4">
-                  <div className={`p-3 rounded-lg ${ui.iconBox}`}>
+                  <div data-ui="icono-tarjeta" className={`p-3 rounded-lg ${ui.iconBox}`}>
                     <DocumentTextIcon className={`h-6 w-6 ${ui.iconText}`} />
                   </div>
-                  <span className={`px-3 py-1 text-sm font-medium rounded-full ${ui.badge}`}>
+                  <span data-ui="insignia-neutra" className={`px-3 py-1 text-sm font-medium rounded-full ${ui.badge}`}>
                     {catalog.count} elementos
                   </span>
                 </div>
@@ -838,6 +860,7 @@ const CatalogosPage = () => {
                   <button
                     onClick={() => exportCatalogToCSV(catalog.key)}
                     disabled={loading || catalog.count === 0}
+                    data-ui="boton-secundario"
                     className={ui.exportBtn}
                   >
                     <ArrowDownTrayIcon className="h-4 w-4 mr-2" />
@@ -847,6 +870,7 @@ const CatalogosPage = () => {
                   <button
                     onClick={() => openIndividualImport(catalog.key)}
                     disabled={loading}
+                    data-ui="boton-secundario"
                     className={ui.importBtn}
                   >
                     <ArrowUpTrayIcon className="h-4 w-4 mr-2" />

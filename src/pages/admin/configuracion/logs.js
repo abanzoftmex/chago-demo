@@ -460,7 +460,7 @@ const LogsPage = () => {
   return (
     <RoleProtectedRoute requiredPermissions={["canManageSettings"]}>
       <AdminLayout>
-      <div className="w-full px-4 py-8">
+      <div data-ui="contenedor-pagina" className="w-full px-4 py-8">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-2xl font-bold">Registros de Actividad</h1>
         </div>
@@ -575,6 +575,7 @@ const LogsPage = () => {
               <button
                 onClick={resetFilters}
                 disabled={loading}
+                data-ui="boton-secundario"
                 className="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
               >
                 <RotateCcw className="h-4 w-4 mr-1" /> Limpiar filtros
@@ -582,6 +583,7 @@ const LogsPage = () => {
               <button
                 onClick={applyFilters}
                 disabled={loading}
+                data-ui="boton-principal"
                 className="px-4 py-2 bg-orange-600 text-white rounded-md hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
               >
                 <Search className="h-4 w-4 mr-1" /> Aplicar Filtros

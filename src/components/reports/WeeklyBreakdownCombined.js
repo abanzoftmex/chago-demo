@@ -98,7 +98,7 @@ const WeeklyBreakdownCombined = ({
   };
 
   return (
-    <div className="bg-background rounded-lg border border-border p-6">
+    <div data-ui="tabla-semanal" className="bg-background rounded-lg border border-border p-6">
       <div className="flex justify-between items-center mb-4">
         <h3 className="text-lg font-semibold text-gray-700">
           Resumen Mes {currentMonthName} - {montosPagados ? "Pagos recibidos & realizados" : "Entradas & Salidas"}

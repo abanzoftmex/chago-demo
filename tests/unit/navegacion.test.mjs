@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { menuDisenoNuevo, seccionActiva, esRutaActiva, accionesRegistrar } from '../../src/lib/navegacion.js';
+import { menuDisenoNuevo, seccionActiva, esRutaActiva, accionesRegistrar, normalizarMigas } from '../../src/lib/navegacion.js';
 
 
 const todos = () => true;
@@ -77,4 +77,25 @@ test('la sección activa sigue a la página, también en subpáginas', () => {
     assert.deepEqual(activa('/admin/configuracion/logo'), ['administrar']);
     assert.deepEqual(activa('/admin/mi-perfil'), []);
     assert.equal(esRutaActiva('/admin/configuracion/logo', '/admin/configuracion'), false);
+});
+
+test('migas: aceptan name o label, sin enlaces muertos; la última es la página actual', () => {
+    assert.deepEqual(
+        normalizarMigas([
+            { label: 'Dashboard', href: '/admin/dashboard' },
+            { label: 'Catálogos', href: '#' },
+            { label: 'Generales', href: '/admin/catalogos/generales' },
+        ]),
+        [
+            { nombre: 'Hoy', href: '/admin/dashboard' },
+            { nombre: 'Catálogos', href: null },
+            { nombre: 'Generales', href: null },
+        ],
+    );
+    assert.deepEqual(normalizarMigas([{ name: 'Configuración', href: '/admin/configuracion' }, { name: 'Logo' }]), [
+        { nombre: 'Configuración', href: '/admin/configuracion' },
+        { nombre: 'Logo', href: null },
+    ]);
+    assert.deepEqual(normalizarMigas([{ href: '/x' }, null]), []);
+    assert.deepEqual(normalizarMigas(), []);
 });

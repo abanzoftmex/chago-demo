@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import AdminLayout from "../../components/layout/AdminLayout";
+import { useDisenoNuevo } from "../../lib/hooks/useDisenoNuevo";
+import EncabezadoPagina from "../../components/layout/disenoNuevo/EncabezadoPagina";
 import ProtectedRoute from "../../components/auth/ProtectedRoute";
 import { useAuth } from "../../context/AuthContextMultiTenant";
 import { useToast } from "../../components/ui/Toast";
@@ -16,6 +18,7 @@ import {
 const MiPerfil = () => {
   const router = useRouter();
   const { user, userRole, ROLES, TENANT_ROLES, updatePassword } = useAuth();
+  const disenoNuevo = useDisenoNuevo();
   const [loading, setLoading] = useState(false);
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [passwordData, setPasswordData] = useState({
@@ -165,7 +168,10 @@ const MiPerfil = () => {
         ]}
       >
         <div className="space-y-6">
-          {/* Header */}
+          {disenoNuevo ? (
+            <EncabezadoPagina titulo="Mi perfil" descripcion="Tu información personal y la seguridad de tu cuenta" />
+          ) : (
+          /* Header */
           <div className="bg-gradient-to-r from-blue-50 to-indigo-100 rounded-xl p-6 border border-blue-200">
             <div className="flex items-center space-x-4">
               <div className="p-4 bg-blue-600 rounded-xl shadow-lg">
@@ -179,6 +185,7 @@ const MiPerfil = () => {
               </div>
             </div>
           </div>
+          )}
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Profile Information */}
@@ -186,7 +193,7 @@ const MiPerfil = () => {
               <div className="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
                 <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4 border-b border-gray-200">
                   <div className="flex items-center space-x-3">
-                    <div className="p-2 bg-blue-600 rounded-lg">
+                    <div data-ui="icono-tarjeta" className="p-2 bg-blue-600 rounded-lg">
                       <UserCircleIcon className="w-5 h-5 text-white" />
                     </div>
                     <div>
@@ -289,7 +296,7 @@ const MiPerfil = () => {
               <div className="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
                 <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4 border-b border-gray-200">
                   <div className="flex items-center space-x-3">
-                    <div className="p-2 bg-red-600 rounded-lg">
+                    <div data-ui="icono-tarjeta" className="p-2 bg-red-600 rounded-lg">
                       <KeyIcon className="w-5 h-5 text-white" />
                     </div>
                     <div>
@@ -315,6 +322,7 @@ const MiPerfil = () => {
                       </p>
                       <button
                         onClick={() => setShowPasswordForm(true)}
+                        data-ui="boton-principal"
                         className="inline-flex items-center px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 focus:ring-4 focus:ring-red-500/20 transition-all duration-200 font-medium"
                       >
                         <PencilIcon className="w-4 h-4 mr-2" />
@@ -414,6 +422,7 @@ const MiPerfil = () => {
                           <button
                             type="submit"
                             disabled={loading || !passwordData.currentPassword || !passwordData.newPassword || !passwordData.confirmPassword || passwordData.newPassword !== passwordData.confirmPassword || passwordData.newPassword.length < 6}
+                            data-ui="boton-principal"
                             className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 focus:ring-4 focus:ring-red-500/20 transition-all duration-200 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             {loading ? (

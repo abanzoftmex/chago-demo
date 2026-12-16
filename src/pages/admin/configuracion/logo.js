@@ -4,9 +4,11 @@ import AdminLayout from "../../../components/layout/AdminLayout";
 import { settingsService } from "../../../lib/services/settingsService";
 import { useToast } from "../../../components/ui/Toast";
 import { useAuth } from "../../../context/AuthContextMultiTenant";
+import { useDisenoNuevo } from "../../../lib/hooks/useDisenoNuevo";
 
 const ConfiguracionLogo = () => {
   const { tenantInfo } = useAuth();
+  const disenoNuevo = useDisenoNuevo();
   const tenantId = useMemo(() => tenantInfo?.id, [tenantInfo?.id]);
   const [currentLogoUrl, setCurrentLogoUrl] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -73,7 +75,9 @@ const ConfiguracionLogo = () => {
         <div className="mb-6">
           <h2 className="text-2xl font-bold text-gray-900">Logo del sistema</h2>
           <p className="text-gray-600 mt-1">
-            Sube el logo que aparecerá en el menú lateral.
+            {disenoNuevo
+              ? "Sube el logo que aparecerá en la barra superior."
+              : "Sube el logo que aparecerá en el menú lateral."}
           </p>
         </div>
 

@@ -86,3 +86,20 @@ export const accionesRegistrar = (puede) =>
         { tipo: "salida", etiqueta: "Registrar salida", href: "/admin/transacciones/nueva-salida" },
       ]
     : [];
+
+/**
+ * Migas para la barra nueva. Las páginas las pasan con dos formas heredadas
+ * ({ name } o { label }) y a veces con href "#" o con la página actual enlazada.
+ * Aquí se normalizan: texto siempre presente, sin enlaces muertos, la última
+ * miga es la página actual (sin enlace) y el inicio se llama «Hoy», como la pestaña.
+ */
+export function normalizarMigas(migas = []) {
+  const limpias = migas
+    .map((m) => ({
+      nombre: m?.href === "/admin/dashboard" ? "Hoy" : String(m?.name ?? m?.label ?? "").trim(),
+      href: m?.href && m.href !== "#" ? m.href : null,
+    }))
+    .filter((m) => m.nombre);
+  if (limpias.length) limpias[limpias.length - 1].href = null;
+  return limpias;
+}

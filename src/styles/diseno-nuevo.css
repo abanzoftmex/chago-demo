@@ -142,3 +142,109 @@
   background: var(--color-gray-100);
   color: var(--color-gray-900);
 }
+
+/*
+ * Fase 5 — El naranja era el color de marca de la versión anterior: queda en el
+ * foco de los campos y en el hover de botones que ya son pino (bg-primary
+ * hover:bg-orange-700). Solo en esos estados de interacción pasa a pino; el
+ * naranja que significa aviso (insignias, diálogos de advertencia) se queda.
+ */
+:root:has([data-diseno="nuevo"]) .focus\:ring-orange-500:focus,
+:root:has([data-diseno="nuevo"]) .focus-within\:ring-orange-500:focus-within {
+  --tw-ring-color: var(--ring);
+}
+:root:has([data-diseno="nuevo"]) .focus\:border-orange-500:focus {
+  border-color: var(--ring);
+}
+:root:has([data-diseno="nuevo"]) .bg-primary.hover\:bg-orange-700:hover {
+  background-color: var(--color-blue-800);
+}
+
+/*
+ * Tablas semanales (Reportes y «El mes a detalle»): los encabezados y la columna de
+ * totales iban rellenos de lima o rosa. Dentro de la tabla, los tonos claros pasan
+ * a piedra y el lima fuerte a pino: el fondo queda neutro y el color se queda en
+ * el texto y las cifras (entrada = pino, salida = rojo).
+ */
+[data-diseno="nuevo"] [data-ui="tabla-semanal"] {
+  --color-lime-50: #fbfaf7;
+  --color-lime-100: #f6f4ee;
+  --color-lime-200: #f3f0e8;
+  --color-lime-300: #8cc5a2;
+  --color-lime-400: #57a57a;
+  --color-lime-500: #2f855a;
+  --color-lime-600: #1f6b45;
+  --color-lime-700: #14532d;
+  --color-lime-800: #0f4224;
+  --color-lime-900: #0b331c;
+  --color-red-50: #fbfaf7;
+  --color-red-100: #f6f4ee;
+  --color-red-200: #f3f0e8;
+}
+[data-diseno="nuevo"] [data-ui="tabla-semanal"] thead th {
+  font-weight: 600;
+}
+
+/*
+ * Botones heredados que traen color fijo (algunos con !important de Tailwind):
+ * principal = pino, secundario = blanco con borde. Los marca la página.
+ */
+[data-diseno="nuevo"] [data-ui="boton-principal"] {
+  white-space: nowrap;
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  border-color: transparent !important;
+  border-radius: 0.75rem;
+}
+[data-diseno="nuevo"] [data-ui="boton-principal"]:hover:not(:disabled) {
+  background-color: var(--color-blue-800) !important;
+}
+[data-diseno="nuevo"] [data-ui="boton-principal"]:focus-visible {
+  --tw-ring-color: var(--ring) !important;
+}
+[data-diseno="nuevo"] [data-ui="boton-secundario"] {
+  white-space: nowrap;
+  background-color: #ffffff !important;
+  border: 1px solid var(--color-gray-300) !important;
+  color: var(--color-gray-800) !important;
+  border-radius: 0.75rem;
+}
+[data-diseno="nuevo"] [data-ui="boton-secundario"]:hover:not(:disabled) {
+  background-color: var(--color-gray-100) !important;
+}
+
+/* Tarjetas con icono y contador de color por catálogo: neutros */
+[data-diseno="nuevo"] [data-ui="icono-tarjeta"] {
+  background-color: var(--color-gray-100) !important;
+  color: var(--color-gray-700);
+}
+[data-diseno="nuevo"] [data-ui="icono-tarjeta"] svg {
+  color: var(--color-gray-700) !important;
+}
+[data-diseno="nuevo"] [data-ui="insignia-neutra"] {
+  background-color: var(--color-gray-100) !important;
+  color: var(--color-gray-700) !important;
+}
+
+/* Eliminar: neutro como las demás acciones; el rojo aparece solo al apuntarle */
+[data-diseno="nuevo"] [data-ui="accion-fila-peligro"] {
+  background: #ffffff;
+  border: 1px solid var(--color-gray-200);
+  border-radius: 0.625rem;
+  color: var(--color-gray-700);
+}
+[data-diseno="nuevo"] [data-ui="accion-fila-peligro"]:hover:not(:disabled) {
+  background: var(--color-red-50);
+  border-color: var(--color-red-200);
+  color: var(--color-red-700);
+}
+[data-diseno="nuevo"] [data-ui="accion-fila"]:disabled,
+[data-diseno="nuevo"] [data-ui="accion-fila-peligro"]:disabled {
+  opacity: 0.45;
+}
+
+/* Páginas que traen su propio margen y ancho: el layout nuevo ya los pone */
+[data-diseno="nuevo"] [data-ui="contenedor-pagina"] {
+  max-width: none;
+  padding: 0;
+}

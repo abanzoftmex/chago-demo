@@ -30,7 +30,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../../context/AuthContextMultiTenant";
 import { useLogoUrl } from "../../../lib/hooks/useLogoUrl";
-import { menuDisenoNuevo, seccionActiva, esRutaActiva, accionesRegistrar } from "../../../lib/navegacion";
+import { menuDisenoNuevo, seccionActiva, esRutaActiva, accionesRegistrar, normalizarMigas } from "../../../lib/navegacion";
 
 const ICONOS = {
   hoy: CalendarDays,
@@ -316,6 +316,7 @@ export default function BarraSuperior({ breadcrumbs = [] }) {
   const { checkPermission, tenantInfo } = useAuth();
   const menu = menuDisenoNuevo(checkPermission, { desarrollo: process.env.NODE_ENV === "development" });
   const acciones = accionesRegistrar(checkPermission);
+  const migas = normalizarMigas(breadcrumbs);
 
   return (
     <header className="shrink-0 border-b border-gray-200 bg-gray-50">
@@ -337,18 +338,20 @@ export default function BarraSuperior({ breadcrumbs = [] }) {
         <MenuUsuario />
       </div>
       {/* Una sola miga («Inicio») no orienta a nadie: solo con dos o más. */}
-      {breadcrumbs.length > 1 && (
+      {migas.length > 1 && (
         <nav aria-label="Ruta" className="mx-auto max-w-[1440px] px-4 pb-3 sm:px-6 lg:px-8">
           <ol className="flex flex-wrap items-center gap-1.5 text-sm text-gray-600">
-            {breadcrumbs.map((miga, i) => (
+            {migas.map((miga, i) => (
               <li key={i} className="flex items-center gap-1.5">
                 {i > 0 && <span aria-hidden="true">/</span>}
                 {miga.href ? (
                   <Link href={miga.href} className="hover:text-gray-900 hover:underline">
-                    {miga.name}
+                    {miga.nombre}
                   </Link>
                 ) : (
-                  <span className="font-medium text-gray-900">{miga.name}</span>
+                  <span aria-current={i === migas.length - 1 ? "page" : undefined} className="font-medium text-gray-900">
+                    {miga.nombre}
+                  </span>
                 )}
               </li>
             ))}
