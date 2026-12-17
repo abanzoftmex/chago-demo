@@ -143,9 +143,9 @@ export default function SubconceptosPage() {
   };
 
   const breadcrumbs = [
-    { label: "Dashboard", href: "/admin/dashboard" },
-    { label: "Catálogos", href: "#" },
-    { label: "Subconceptos", href: "/admin/catalogos/subconceptos" },
+    { name: "Dashboard", href: "/admin/dashboard" },
+    { name: "Catálogos" },
+    { name: "Subconceptos" },
   ];
 
   if (authLoading) {

@@ -19,6 +19,9 @@ const ConfiguracionLogo = () => {
   const toast = useToast();
 
   useEffect(() => {
+    // Sin negocio cargado todavía no hay a quién pedirle el logo: getLogo lanzaría
+    // «Tenant ID es requerido» y saldría un aviso de error falso. Se reintenta al llegar.
+    if (!tenantId) return;
     settingsService.getLogo(tenantId).then((url) => {
       setCurrentLogoUrl(url);
     }).catch((err) => {

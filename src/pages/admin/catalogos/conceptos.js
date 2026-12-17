@@ -134,9 +134,9 @@ export default function ConceptosPage() {
   };
 
   const breadcrumbs = [
-    { label: "Dashboard", href: "/admin/dashboard" },
-    { label: "Catálogos", href: "#" },
-    { label: "Conceptos", href: "/admin/catalogos/conceptos" },
+    { name: "Dashboard", href: "/admin/dashboard" },
+    { name: "Catálogos" },
+    { name: "Conceptos" },
   ];
 
   if (authLoading) {
