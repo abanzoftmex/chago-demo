@@ -942,8 +942,12 @@ const TransactionForm = ({
                 ></path>
               </svg>
             )}
-            {initialData ? "Actualizar" : "Guardar"}{" "}
-            {formData.type === "entrada" ? "Entrada" : "Salida"}
+            {/* En un <span>: el spinner se inserta delante de un elemento y no
+                de un texto suelto que una extensión del navegador puede haber
+                reemplazado. */}
+            <span>
+              {`${initialData ? "Actualizar" : "Guardar"} ${formData.type === "entrada" ? "Entrada" : "Salida"}`}
+            </span>
           </button>
         </div>
       </form>
