@@ -64,7 +64,9 @@ const GastosRecurrentes = () => {
       }
 
       const [expensesData, conceptsData, subconceptsData, providersData, generalsData] = await Promise.all([
-        recurringExpenseService.getAll(tenantId),
+        // Solo salidas: las entradas recurrentes tienen su propia página. Los registros
+        // viejos sin `type` cuentan como salida (lo resuelve el servicio).
+        recurringExpenseService.getAll(tenantId, { type: "salida" }),
         conceptService.getAll(tenantId),
         subconceptService.getAll(tenantId),
         providerService.getAll(tenantId),
