@@ -5,6 +5,8 @@ import TransactionForm from "../../../../components/forms/TransactionForm";
 import ProtectedRoute from "../../../../components/auth/ProtectedRoute";
 import { useAuth } from "../../../../context/AuthContextMultiTenant";
 import { useToast } from "../../../../components/ui/Toast";
+import { useDisenoNuevo } from "../../../../lib/hooks/useDisenoNuevo";
+import EncabezadoPagina from "../../../../components/layout/disenoNuevo/EncabezadoPagina";
 import { transactionService } from "../../../../lib/services/transactionService";
 import { conceptService } from "../../../../lib/services/conceptService";
 import { providerService } from "../../../../lib/services/providerService";
@@ -13,6 +15,7 @@ const EditTransaction = () => {
   const router = useRouter();
   const { id } = router.query;
   const { checkPermission, tenantInfo } = useAuth();
+  const disenoNuevo = useDisenoNuevo();
   
   // Memoize tenantId to prevent unnecessary re-renders
   const tenantId = useMemo(() => tenantInfo?.id, [tenantInfo?.id]);
@@ -172,6 +175,42 @@ const EditTransaction = () => {
   const transactionType = transaction.type;
   const typeLabel = getTransactionTypeLabel(transactionType);
   const typeColor = getTransactionTypeColor(transactionType);
+
+  if (disenoNuevo) {
+    const entrada = transactionType === "entrada";
+    return (
+      <ProtectedRoute>
+        <AdminLayout
+          title={entrada ? "Editar entrada" : "Editar salida"}
+          breadcrumbs={[
+            { name: "Dashboard", href: "/admin/dashboard" },
+            entrada
+              ? { name: "Entradas", href: "/admin/transacciones/entradas" }
+              : { name: "Salidas", href: "/admin/transacciones/salidas" },
+            { name: "Editar" },
+          ]}
+        >
+          <div className="mx-auto max-w-6xl space-y-6">
+            <EncabezadoPagina
+              titulo={entrada ? "Editar entrada" : "Editar salida"}
+              descripcion="Corrige lo que haga falta y guarda los cambios."
+              onVolver={handleCancel}
+            />
+            <div className="rounded-3xl border border-gray-200 bg-white p-6 sm:p-8">
+              <TransactionForm
+                type={transactionType}
+                initialData={transaction}
+                concepts={concepts}
+                providers={providers}
+                onSuccess={handleTransactionSuccess}
+                onCancel={handleCancel}
+              />
+            </div>
+          </div>
+        </AdminLayout>
+      </ProtectedRoute>
+    );
+  }
 
   return (
     <ProtectedRoute>
