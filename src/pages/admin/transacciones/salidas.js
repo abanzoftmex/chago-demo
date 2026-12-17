@@ -27,7 +27,7 @@ import {
   catalogByNameMap,
 } from "../../../lib/catalogs/catalogosHelpers";
 import ConceptHierarchyStacked from "../../../components/transactions/ConceptHierarchyStacked";
-import EstadoPago from "../../../components/transacciones/disenoNuevo/EstadoPago";
+import EstadoPago, { ContadoresEstado } from "../../../components/transacciones/disenoNuevo/EstadoPago";
 import {
   PlusIcon,
   ArrowTrendingDownIcon,
@@ -957,6 +957,9 @@ const SolicitudesPago = () => {
                     </div>
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
+                    {disenoNuevo ? (
+                      <ContadoresEstado pendiente={statusCounts.pendiente} parcial={statusCounts.parcial} pagado={statusCounts.pagado} />
+                    ) : (
                     <div className="flex items-center space-x-2">
                       <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
                         {statusCounts.pendiente} Pendientes
@@ -968,6 +971,7 @@ const SolicitudesPago = () => {
                         {statusCounts.pagado} Pagadas
                       </span>
                     </div>
+                    )}
                     <div className="w-full md:w-80">
                       <div className="relative">
                         <input

@@ -35,3 +35,25 @@ export default function EstadoPago({ status, total, pagado, restante, formatCurr
     </div>
   );
 }
+
+
+/** Resumen de estados arriba de la tabla, con los mismos puntos que cada fila. */
+export function ContadoresEstado({ pendiente = 0, parcial = 0, pagado = 0, masculino = false }) {
+  const cuentas = { pendiente, parcial, pagado };
+  const CONTADORES = [
+    ["pendiente", "pendiente", "pendientes"],
+    ["parcial", "parcial", "parciales"],
+    ["pagado", masculino ? "pagado" : "pagada", masculino ? "pagados" : "pagadas"],
+  ];
+  return (
+    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-gray-700" aria-label="Resumen por estado">
+      {CONTADORES.map(([clave, singular, plural]) => (
+        <li key={clave} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+          <span className={`size-2 rounded-full ${ESTADOS[clave].punto}`} aria-hidden="true" />
+          <span className="font-semibold tabular-nums text-gray-900">{cuentas[clave]}</span>
+          {cuentas[clave] === 1 ? singular : plural}
+        </li>
+      ))}
+    </ul>
+  );
+}

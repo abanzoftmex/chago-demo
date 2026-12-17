@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/router";
 import AdminLayout from "../../../components/layout/AdminLayout";
 import AdvancedDateSelector from "../../../components/dashboard/AdvancedDateSelector";
-import EstadoPago from "../../../components/transacciones/disenoNuevo/EstadoPago";
+import EstadoPago, { ContadoresEstado } from "../../../components/transacciones/disenoNuevo/EstadoPago";
 import { useDisenoNuevo } from "../../../lib/hooks/useDisenoNuevo";
 import EncabezadoPagina from "../../../components/layout/disenoNuevo/EncabezadoPagina";
 import { transactionService } from "../../../lib/services/transactionService";
@@ -899,6 +899,9 @@ const Historial = () => {
                   </p>
                 </div>
               </div>
+              {disenoNuevo ? (
+                <ContadoresEstado pendiente={transactionStats.pendiente} parcial={transactionStats.parcial} pagado={transactionStats.pagado} />
+              ) : (
               <div className="flex items-center space-x-2">
                 <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
                   {transactionStats.pendiente}{" "}
@@ -913,6 +916,7 @@ const Historial = () => {
                   Pagadas
                 </span>
               </div>
+              )}
             </div>
           </div>
 
