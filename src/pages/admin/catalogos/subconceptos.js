@@ -65,8 +65,8 @@ export default function SubconceptosPage() {
       setLoading(true);
       setError(null);
 
+      // El negocio aún no carga: el efecto vuelve a llamar cuando llegue su id
       if (!tenantId) {
-        console.error("No tenant ID available");
         setLoading(false);
         return;
       }

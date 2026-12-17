@@ -14,8 +14,12 @@ import {
   XMarkIcon
 } from '@heroicons/react/24/outline';
 
-// Toast Context
+// Dos contextos a propósito. `useToast` solo entrega las funciones, que nunca
+// cambian: si trajera también la lista, cada aviso que aparece o se va cambiaría el
+// `toast` de los efectos que lo llevan en sus dependencias y los volvería a ejecutar
+// (en Editar transacción eso recargaba el formulario y borraba lo escrito).
 const ToastContext = createContext();
+const ToastListContext = createContext([]);
 
 export const useToast = () => {
   const context = useContext(ToastContext);
@@ -70,7 +74,6 @@ export const ToastProvider = ({ children }) => {
 
   const value = useMemo(
     () => ({
-      toasts,
       addToast,
       removeToast,
       success,
@@ -78,13 +81,15 @@ export const ToastProvider = ({ children }) => {
       warning,
       info,
     }),
-    [toasts, addToast, removeToast, success, error, warning, info]
+    [addToast, removeToast, success, error, warning, info]
   );
 
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <Toast />
+      <ToastListContext.Provider value={toasts}>
+        <Toast />
+      </ToastListContext.Provider>
     </ToastContext.Provider>
   );
 };
@@ -123,6 +128,7 @@ const getToastStyles = (type) => {
 // - Con `message`: modo controlado, muestra un único toast (pantallas con estado local propio).
 const Toast = ({ message = null, type = 'info', onClose } = {}) => {
   const context = useContext(ToastContext);
+  const toasts = useContext(ToastListContext);
 
   // Modo controlado (props): un solo toast
   if (message) {
@@ -140,7 +146,7 @@ const Toast = ({ message = null, type = 'info', onClose } = {}) => {
 
   // Modo global (contexto)
   if (!context) return null;
-  const { toasts, removeToast } = context;
+  const { removeToast } = context;
   if (toasts.length === 0) return null;
 
   return (
