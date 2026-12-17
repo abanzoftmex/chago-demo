@@ -100,9 +100,11 @@ export const sleep = (ms) => {
  * @param {string} to - recipient email
  * @param {string} subject - email subject
  * @param {string} html - email HTML content
+ * @param {string} tenantId - negocio desde el que se envía (la ruta exige ser de él)
  * @returns {Promise}
+ * @throws si no hay sesión o si el correo no salió
  */
-export const sendEmailWithRateLimit = async (to, subject, html) => {
+export const sendEmailWithRateLimit = async (to, subject, html, tenantId) => {
   // Wait 500ms between emails to ensure max 2 per second
   if (sendEmailWithRateLimit.lastSent) {
     const timeSinceLastSent = Date.now() - sendEmailWithRateLimit.lastSent;
@@ -112,11 +114,20 @@ export const sendEmailWithRateLimit = async (to, subject, html) => {
   }
   
   try {
+    // Import dinámico: este archivo se usa en todas partes y casi nunca para enviar
+    const { auth } = await import("./firebase/firebaseConfig");
+    const token = await auth.currentUser?.getIdToken();
+    if (!token) throw new Error("No hay sesión para enviar el correo");
+
     const response = await fetch("/api/email/send", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ to, subject, html }),
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ to, subject, html, tenantId }),
     });
+    if (!response.ok) throw new Error(`El correo no salió (HTTP ${response.status})`);
     
     sendEmailWithRateLimit.lastSent = Date.now();
     return response;

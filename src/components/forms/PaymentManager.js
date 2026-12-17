@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { paymentService } from "../../lib/services/paymentService";
+import { conceptService } from "../../lib/services/conceptService";
 import { useAuth } from "../../context/AuthContextMultiTenant";
 import FileUpload from "../ui/FileUpload";
 import Toast from "../ui/Toast";
@@ -453,11 +454,8 @@ const PaymentManager = ({
       let conceptName = "N/A";
       if (transaction?.conceptId) {
         try {
-          const res = await fetch(`/api/concepts/${transaction.conceptId}`);
-          if (res.ok) {
-            const data = await res.json();
-            conceptName = data.name || "N/A";
-          }
+          const concept = await conceptService.getById(transaction.conceptId, tenantId);
+          conceptName = concept?.name || "N/A";
         } catch { /* fallback to N/A */ }
       }
 
@@ -483,7 +481,7 @@ const PaymentManager = ({
       const emailContent = createPaymentReceiptContent({ amount, date, conceptName, providerDetails, totalAmount, totalPaid, remainingBalance, txId, notesHtml, detailUrl, linksHtml });
       const html = createEmailTemplate({ title: "Comprobante de Pago", content: emailContent });
 
-      await sendEmailWithRateLimit(email, subject, html);
+      await sendEmailWithRateLimit(email, subject, html, tenantId);
       setShowEmailModal(false);
       setToast({ type: "success", message: "Correo enviado" });
     } catch (err) {
