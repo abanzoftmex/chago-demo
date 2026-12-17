@@ -16,6 +16,7 @@ import { generalService } from "../../lib/services/generalService";
 import FileUpload from "../ui/FileUpload";
 import { conceptService } from "../../lib/services/conceptService";
 import { subconceptService } from "../../lib/services/subconceptService";
+import { providerService } from "../../lib/services/providerService";
 import { paymentService } from "../../lib/services/paymentService";
 import { sendEmailWithRateLimit } from "../../lib/utils";
 
@@ -411,12 +412,12 @@ const TransactionForm = ({
                     // Obtener datos del concepto si está disponible
                     if (transactionData.conceptId) {
                       try {
-                        const conceptData = await conceptService.getById(transactionData.conceptId);
+                        const conceptData = await conceptService.getById(transactionData.conceptId, tenantId);
                         conceptName = conceptData?.name || "N/A";
                         const genId = transactionData.generalId || conceptData?.generalId;
                         if (genId) {
                           try {
-                            const genData = await generalService.getById(genId);
+                            const genData = await generalService.getById(genId, tenantId);
                             generalName = genData?.name || generalName;
                           } catch (e) {
                             console.error("Error getting general:", e);
@@ -430,7 +431,7 @@ const TransactionForm = ({
                     // Obtener datos del subconcepto si está disponible
                     if (transactionData.subconceptId) {
                       try {
-                        const subData = await subconceptService.getById(transactionData.subconceptId);
+                        const subData = await subconceptService.getById(transactionData.subconceptId, tenantId);
                         subconceptName = subData?.name || "N/A";
                       } catch (err) {
                         console.error("Error getting subconcept:", err);
@@ -440,28 +441,25 @@ const TransactionForm = ({
                     // Obtener datos del proveedor si está disponible
                     if (transactionData.providerId) {
                       try {
-                        const providerResponse = await fetch(`/api/providers/${transactionData.providerId}`);
-                        if (providerResponse.ok) {
-                          const providerData = await providerResponse.json();
-                          providerName = providerData.name || "N/A";
-                          providerInfo = `
-                          <li><strong>Proveedor:</strong> ${providerData.name || "N/A"}
-                            ${providerData.rfc ? `<br>RFC: ${providerData.rfc}` : ""}
+                        const providerData = await providerService.getById(transactionData.providerId, tenantId);
+                        providerName = providerData.name || "N/A";
+                        providerInfo = `
+                        <li><strong>Proveedor:</strong> ${providerData.name || "N/A"}
+                          ${providerData.rfc ? `<br>RFC: ${providerData.rfc}` : ""}
+                        </li>`;
+                        
+                        // Añadir información bancaria si está disponible
+                        if (providerData.bankAccounts && providerData.bankAccounts.length > 0) {
+                          const account = providerData.bankAccounts[0];
+                          providerInfo += `
+                          <li>
+                            <strong>Cuenta bancaria:</strong>
+                            <ul>
+                              <li>Banco: ${account.bank || 'N/A'}</li>
+                              <li>Cuenta: ${account.accountNumber || 'N/A'}</li>
+                              <li>CLABE: ${account.clabe || 'N/A'}</li>
+                            </ul>
                           </li>`;
-                          
-                          // Añadir información bancaria si está disponible
-                          if (providerData.bankAccounts && providerData.bankAccounts.length > 0) {
-                            const account = providerData.bankAccounts[0];
-                            providerInfo += `
-                            <li>
-                              <strong>Cuenta bancaria:</strong>
-                              <ul>
-                                <li>Banco: ${account.bank || 'N/A'}</li>
-                                <li>Cuenta: ${account.accountNumber || 'N/A'}</li>
-                                <li>CLABE: ${account.clabe || 'N/A'}</li>
-                              </ul>
-                            </li>`;
-                          }
                         }
                       } catch (err) {
                         console.error("Error fetching provider:", err);
