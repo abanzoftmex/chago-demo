@@ -442,7 +442,7 @@ const RecurringExpenseForm = ({ type = "salida", expenseId = null, onSuccess, cl
         )}
 
         {/* Header */}
-        <div className={`bg-gradient-to-r ${
+        <div data-ui="encabezado-formulario" className={`bg-gradient-to-r ${
           isEntrada 
             ? "from-emerald-50 to-teal-50 border-emerald-200" 
             : "from-rose-50 to-orange-50 border-rose-200"
@@ -770,6 +770,7 @@ const RecurringExpenseForm = ({ type = "salida", expenseId = null, onSuccess, cl
           <button
             type="submit"
             disabled={loading}
+            data-ui="boton-principal"
             className={`${
               isEntrada 
                 ? "bg-emerald-600 hover:bg-emerald-700 focus:ring-emerald-500" 

@@ -267,3 +267,28 @@
 [data-diseno="nuevo"] [data-ui="lista-pagos"] > div > div > div > div:last-child {
   margin-left: 0;
 }
+
+/* Interruptores de activo/pausado (ui/Switch trae rosa o esmeralda fijos): pino */
+[data-diseno="nuevo"] [data-ui="interruptor"] .bg-rose-600,
+[data-diseno="nuevo"] [data-ui="interruptor"] .bg-emerald-600 {
+  background-color: var(--primary);
+}
+
+/* Formularios que repiten dentro de la tarjeta el título que ya da el encabezado de la página */
+[data-diseno="nuevo"] [data-ui="encabezado-formulario"] {
+  display: none;
+}
+
+/* Piezas que el diseño nuevo no necesita (p. ej. la etiqueta «Recurrente» en la lista de recurrentes) */
+[data-diseno="nuevo"] [data-ui="oculto-nuevo"] {
+  display: none;
+}
+/* Etiquetas en tarjetas móviles: bajan de renglón en vez de empujar el monto fuera */
+[data-diseno="nuevo"] [data-ui="fila-chips"] {
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+[data-diseno="nuevo"] [data-ui="fila-chips"] > * {
+  margin-inline: 0 !important;
+  white-space: nowrap;
+}

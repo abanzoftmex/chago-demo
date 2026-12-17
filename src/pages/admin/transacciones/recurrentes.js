@@ -5,6 +5,8 @@ import ProtectedRoute from "../../../components/auth/ProtectedRoute";
 import { useAuth } from "../../../context/AuthContextMultiTenant";
 import { useToast } from "../../../components/ui/Toast";
 import Switch from "../../../components/ui/Switch";
+import { useDisenoNuevo } from "../../../lib/hooks/useDisenoNuevo";
+import EncabezadoPagina, { BotonPrincipal } from "../../../components/layout/disenoNuevo/EncabezadoPagina";
 import RecurringExpenseDetailsModal from "../../../components/forms/RecurringExpenseDetailsModal";
 import ConfirmDialog from "../../../components/ui/ConfirmDialog";
 import { recurringExpenseService } from "../../../lib/services/recurringExpenseService";
@@ -24,6 +26,7 @@ import {
 const GastosRecurrentes = () => {
   const router = useRouter();
   const { checkPermission, tenantInfo } = useAuth();
+  const disenoNuevo = useDisenoNuevo();
   
   // Memoize tenantId to prevent unnecessary re-renders
   const tenantId = useMemo(() => tenantInfo?.id, [tenantInfo?.id]);
@@ -237,6 +240,22 @@ const GastosRecurrentes = () => {
         ]}
       >
         <div className="space-y-6">
+          {disenoNuevo ? (
+            <EncabezadoPagina
+              titulo="Salidas recurrentes"
+              descripcion="Se registran solas según la frecuencia de cada una"
+              detalle={`${activeExpenses.length} ${activeExpenses.length === 1 ? "activa" : "activas"} · ${inactiveExpenses.length} ${inactiveExpenses.length === 1 ? "pausada" : "pausadas"}`}
+              acciones={
+                canManageTransactions && (
+                  <BotonPrincipal tipo="salida" onClick={() => router.push("/admin/transacciones/recurrentes/nuevo")}>
+                    <PlusIcon className="size-5" aria-hidden="true" />
+                    Nueva salida recurrente
+                  </BotonPrincipal>
+                )
+              }
+            />
+          ) : (
+          <>
           {/* Header */}
           <div className="bg-gradient-to-r from-rose-50 to-pink-50 rounded-xl p-6 border border-rose-200">
             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
@@ -269,15 +288,15 @@ const GastosRecurrentes = () => {
               )}
             </div>
           </div>
-
-
+          </>
+          )}
 
           {/* Search and Filters */}
           <div className="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
             <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4 border-b border-gray-200">
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <div className="flex items-center space-x-3">
-                  <div className="p-2 bg-rose-400 rounded-lg">
+                  <div data-ui="icono-seccion" className="p-2 bg-rose-400 rounded-lg">
                     <ArrowPathIcon className="h-4 w-4 text-white" />
                   </div>
                   <div>
@@ -362,7 +381,7 @@ const GastosRecurrentes = () => {
                         <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Proveedor</th>
                         <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Frecuencia</th>
                         <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Vence</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Monto</th>
+                        <th data-ui="col-monto" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Monto</th>
                         {/* <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">División</th> */}
                         <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Acciones</th>
                       </tr>
@@ -372,6 +391,7 @@ const GastosRecurrentes = () => {
                         <tr key={expense.id} className="hover:bg-muted/50">
                           <td className="px-6 py-4 whitespace-nowrap">
                             <div className="flex items-center space-x-3">
+                              <span data-ui="interruptor" className="contents">
                               <Switch
                                 enabled={expense.isActive}
                                 onChange={() => handleToggleActive(expense.id, expense.isActive)}
@@ -379,6 +399,7 @@ const GastosRecurrentes = () => {
                                 size="sm"
                                 disabled={!canManageTransactions}
                               />
+                              </span>
                               <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
                                 expense.isActive 
                                   ? 'bg-green-100 text-green-800 border border-green-200' 
@@ -404,7 +425,7 @@ const GastosRecurrentes = () => {
                             {getProviderName(expense.providerId)}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">
-                            <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                            <span data-ui="insignia-neutra" className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
                               expense.frequency === 'daily' ? 'bg-purple-100 text-purple-800' :
                               expense.frequency === 'weekly' ? 'bg-blue-100 text-blue-800' :
                               expense.frequency === 'biweekly' ? 'bg-yellow-100 text-yellow-800' :
@@ -430,7 +451,7 @@ const GastosRecurrentes = () => {
                               <span className="text-gray-400 text-xs">Sin vencimiento</span>
                             )}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">
+                          <td data-ui="col-monto" className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">
                             {formatCurrency(expense.amount)}
                           </td>
                           {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">
@@ -438,7 +459,7 @@ const GastosRecurrentes = () => {
                           </td> */}
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                             <div className="flex items-center space-x-2">
-                              <button
+                              <button data-ui="accion-fila"
                                 onClick={() => handleViewDetails(expense)}
                                 title="Ver detalles de recurrente"
                                 className="bg-red-100 hover:bg-red-200 text-red-600 hover:text-red-800 py-1.5 px-2.5 rounded-md transition-colors"
@@ -447,14 +468,14 @@ const GastosRecurrentes = () => {
                               </button>
                               {canManageTransactions && (
                                 <>
-                                  <button
+                                  <button data-ui="accion-fila"
                                     onClick={() => router.push(`/admin/transacciones/recurrentes/editar/${expense.id}`)}
                                     title="Editar recurrente"
                                     className="bg-blue-100 hover:bg-blue-200 text-blue-600 hover:text-blue-800 py-1.5 px-2.5 rounded-md transition-colors"
                                   >
                                     <PencilIcon className="h-4 w-4" />
                                   </button>
-                                  <button
+                                  <button data-ui="accion-fila-peligro"
                                     onClick={() => handleDelete(expense.id)}
                                     title="Eliminar recurrente"
                                     className="bg-orange-100 hover:bg-orange-200 text-orange-600 hover:text-orange-800 py-1.5 px-2.5 rounded-md transition-colors flex items-center"
@@ -478,7 +499,7 @@ const GastosRecurrentes = () => {
                       <div className="flex justify-between items-start mb-3">
                         <div className="flex-1">
                           <div className="flex items-center justify-between mb-2">
-                            <div className="flex items-center space-x-2">
+                            <div data-ui="fila-chips" className="flex items-center space-x-2">
                               <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
                                 expense.isActive 
                                   ? 'bg-green-100 text-green-800' 
@@ -486,10 +507,10 @@ const GastosRecurrentes = () => {
                               }`}>
                                 {expense.isActive ? 'Activo' : 'Inactivo'}
                               </span>
-                              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-rose-100 text-rose-600">
+                              <span data-ui="oculto-nuevo" className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-rose-100 text-rose-600">
                                 Recurrente
                               </span>
-                              <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                              <span data-ui="insignia-neutra" className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
                                 expense.frequency === 'daily' ? 'bg-purple-100 text-purple-800' :
                                 expense.frequency === 'weekly' ? 'bg-blue-100 text-blue-800' :
                                 expense.frequency === 'biweekly' ? 'bg-yellow-100 text-yellow-800' :
@@ -511,6 +532,7 @@ const GastosRecurrentes = () => {
                                 </span>
                               )}
                             </div>
+                            <span data-ui="interruptor" className="contents">
                             <Switch
                               enabled={expense.isActive}
                               onChange={() => handleToggleActive(expense.id, expense.isActive)}
@@ -518,6 +540,7 @@ const GastosRecurrentes = () => {
                               size="sm"
                               disabled={!canManageTransactions}
                             />
+                            </span>
                           </div>
                           <div className="flex flex-col mb-2">
                             <div className="text-gray-500 text-xs mb-1">
@@ -547,7 +570,7 @@ const GastosRecurrentes = () => {
                       </div>
                       <div className="flex justify-end items-center mt-3 pt-3 border-t border-gray-100">
                         <div className="flex items-center space-x-2">
-                          <button
+                          <button data-ui="accion-fila"
                             onClick={() => handleViewDetails(expense)}
                             className="bg-orange-100 hover:bg-orange-200 text-orange-600 hover:text-orange-800 py-1.5 px-2.5 rounded-md transition-colors"
                           >
@@ -555,13 +578,13 @@ const GastosRecurrentes = () => {
                           </button>
                           {canManageTransactions && (
                             <>
-                              <button
+                              <button data-ui="accion-fila"
                                 onClick={() => router.push(`/admin/transacciones/recurrentes/editar/${expense.id}`)}
                                 className="bg-blue-100 hover:bg-blue-200 text-blue-600 hover:text-blue-800 py-1.5 px-2.5 rounded-md transition-colors"
                               >
                                 <PencilIcon className="h-4 w-4" />
                               </button>
-                              <button
+                              <button data-ui="accion-fila-peligro"
                                 onClick={() => handleDelete(expense.id)}
                                 className="bg-orange-100 hover:bg-orange-200 text-orange-600 hover:text-orange-800 py-1.5 px-2.5 rounded-md transition-colors flex items-center"
                               >
