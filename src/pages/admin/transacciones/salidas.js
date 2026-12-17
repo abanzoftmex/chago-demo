@@ -27,6 +27,7 @@ import {
   catalogByNameMap,
 } from "../../../lib/catalogs/catalogosHelpers";
 import ConceptHierarchyStacked from "../../../components/transactions/ConceptHierarchyStacked";
+import EstadoPago from "../../../components/transacciones/disenoNuevo/EstadoPago";
 import {
   PlusIcon,
   ArrowTrendingDownIcon,
@@ -352,6 +353,17 @@ const SolicitudesPago = () => {
   };
 
   const getStatusBadge = (status, transaction = null) => {
+    if (disenoNuevo) {
+      return (
+        <EstadoPago
+          status={status}
+          total={transaction?.amount || 0}
+          pagado={transaction ? getPaidAmount(transaction) : 0}
+          restante={transaction ? getRemainingAmount(transaction) : undefined}
+          formatCurrency={formatCurrencyMx}
+        />
+      );
+    }
     const statusConfig = {
       pendiente: {
         color: "bg-red-100 text-red-800 border border-red-200",
