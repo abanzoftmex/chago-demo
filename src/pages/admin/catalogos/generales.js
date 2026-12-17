@@ -15,9 +15,9 @@ import {
 } from '@heroicons/react/24/outline';
 
 const breadcrumbs = [
-  { label: "Dashboard", href: "/admin/dashboard" },
-  { label: "Catálogos", href: "#" },
-  { label: "Generales", href: "/admin/catalogos/generales" },
+  { name: "Dashboard", href: "/admin/dashboard" },
+  { name: "Catálogos" },
+  { name: "Generales" },
 ];
 
 // Importar/Exportar está centralizado en "Gestión de Catálogos".
