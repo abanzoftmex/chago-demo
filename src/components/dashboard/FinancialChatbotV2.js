@@ -17,9 +17,12 @@ import ReusableDataTable from "../chatbot/ReusableDataTable";
 import ReusableChart from "../chatbot/ReusableChart";
 import ReusableMetricsList from "../chatbot/ReusableMetricsList";
 import { useAuth } from "../../context/AuthContextMultiTenant";
+import { useDisenoNuevo } from "../../lib/hooks/useDisenoNuevo";
+import AsistenteFinanciero from "./disenoNuevo/AsistenteFinanciero";
 
 const FinancialChatbotV2 = () => {
   const { tenantInfo, user } = useAuth();
+  const disenoNuevo = useDisenoNuevo();
   const tenantId = useMemo(() => tenantInfo?.id, [tenantInfo?.id]);
   const [inputMessage, setInputMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -339,6 +342,24 @@ const FinancialChatbotV2 = () => {
     setShowSuggestions(true);
     setInputMessage("");
   };
+
+  if (disenoNuevo) {
+    return (
+      <AsistenteFinanciero
+        conversacion={conversationHistory}
+        cargando={isLoading}
+        etapa={loadingStage}
+        segundos={estimatedTime}
+        pregunta={inputMessage}
+        onPregunta={setInputMessage}
+        onTecla={handleKeyPress}
+        onEnviar={handleSendMessage}
+        onNueva={handleNewConversation}
+        textareaRef={textareaRef}
+        anclaRef={messagesEndRef}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col h-[90dvh] bg-white overflow-hidden rounded-lg shadow-lg border border-gray-200">
