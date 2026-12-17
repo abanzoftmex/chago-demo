@@ -20,12 +20,15 @@ test('cada ruta del menú nuevo existe como página', () => {
 });
 
 test('el menú nuevo lleva a los mismos destinos que el Sidebar (y no a otros)', () => {
-    // Cada destino del Sidebar sigue alcanzable; el único agregado es /admin/configuracion,
-    // que el Sidebar ya enlazaba con el menú colapsado.
+    // /admin/configuracion solo redirige a Correos de notificación, que ya está en el
+    // menú: enlazar las dos daría dos entradas para la misma página.
     const sidebar = readFileSync(new URL('../../src/components/layout/Sidebar.js', import.meta.url), 'utf8');
     const delSidebar = new Set([...sidebar.matchAll(/"(\/admin\/[a-z\-/]+)"/g)].map((m) => m[1]));
     const delNuevo = new Set(rutas(menuDisenoNuevo(todos, { desarrollo: true })));
-    assert.deepEqual([...delSidebar].filter((r) => !delNuevo.has(r)), []);
+    assert.deepEqual([...delSidebar].filter((r) => !delNuevo.has(r)), ['/admin/configuracion']);
+    const redirige = readFileSync(new URL('../../src/pages/admin/configuracion.js', import.meta.url), 'utf8');
+    assert.match(redirige, /router\.replace\("\/admin\/configuracion\/correos-notificacion"\)/);
+    assert.ok(delNuevo.has('/admin/configuracion/correos-notificacion'));
     assert.deepEqual([...delNuevo].filter((r) => !delSidebar.has(r)), []);
 });
 
@@ -48,7 +51,6 @@ test('cada destino exige el mismo permiso que en el Sidebar', () => {
         '/admin/catalogos/conceptos': 'canManageConcepts',
         '/admin/catalogos/subconceptos': 'canManageDescriptions',
         '/admin/configuracion/catalogos': 'canManageSettings',
-        '/admin/configuracion': 'canManageSettings',
         '/admin/configuracion/logo': 'canManageSettings',
         '/admin/configuracion/correos-notificacion': 'canManageSettings',
         '/admin/configuracion/logs': 'canManageSettings',

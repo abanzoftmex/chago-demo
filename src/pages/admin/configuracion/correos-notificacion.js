@@ -4,6 +4,8 @@ import AdminLayout from "../../../components/layout/AdminLayout";
 import { settingsService } from "../../../lib/services/settingsService";
 import { useToast } from "../../../components/ui/Toast";
 import { useAuth } from "../../../context/AuthContextMultiTenant";
+import { useDisenoNuevo } from "../../../lib/hooks/useDisenoNuevo";
+import FormularioCorreos from "../../../components/configuracion/disenoNuevo/FormularioCorreos";
 
 const CorreosNotificacion = () => {
   const [adminInput, setAdminInput] = useState("");
@@ -12,6 +14,7 @@ const CorreosNotificacion = () => {
   const [saving, setSaving] = useState(false);
   const toast = useToast();
   const { tenantInfo } = useAuth();
+  const disenoNuevo = useDisenoNuevo();
   const tenantId = tenantInfo?.id;
 
   // Depende de `tenantId`, que llega DESPUÉS de que resuelva la sesión: con la
@@ -68,6 +71,17 @@ const CorreosNotificacion = () => {
         { name: "Correos de notificación" },
       ]}
     >
+      {disenoNuevo ? (
+        <FormularioCorreos
+          cargando={loading}
+          guardando={saving}
+          administrador={adminInput}
+          onAdministrador={setAdminInput}
+          contador={accountantInput}
+          onContador={setAccountantInput}
+          onGuardar={handleSubmit}
+        />
+      ) : (
       <div className="bg-white border border-gray-200 rounded-2xl p-6 max-w-3xl">
         <div className="mb-6">
           <h2 className="text-2xl font-bold text-gray-900">
@@ -129,6 +143,7 @@ const CorreosNotificacion = () => {
           </form>
         )}
       </div>
+      )}
 
       {/* Toasts se muestran globalmente desde AdminLayout */}
     </AdminLayout>

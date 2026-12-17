@@ -51,7 +51,6 @@ export function menuDisenoNuevo(puede, { desarrollo = false } = {}) {
         ...solo(puede("canManageConcepts"), { grupo: "Catálogos", etiqueta: "Conceptos", href: "/admin/catalogos/conceptos" }),
         ...solo(puede("canManageDescriptions"), { grupo: "Catálogos", etiqueta: "Subconceptos", href: "/admin/catalogos/subconceptos" }),
         ...solo(puede("canManageSettings"), { grupo: "Catálogos", etiqueta: "Gestión de catálogos", href: "/admin/configuracion/catalogos" }),
-        ...solo(puede("canManageSettings"), { grupo: "Configuración", etiqueta: "General", href: "/admin/configuracion" }),
         ...solo(puede("canManageSettings"), { grupo: "Configuración", etiqueta: "Logo", href: "/admin/configuracion/logo" }),
         ...solo(puede("canManageSettings"), { grupo: "Configuración", etiqueta: "Correos de notificación", href: "/admin/configuracion/correos-notificacion" }),
         ...solo(puede("canManageSettings"), { grupo: "Configuración", etiqueta: "Registros de actividad", href: "/admin/configuracion/logs" }),

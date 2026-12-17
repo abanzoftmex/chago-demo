@@ -308,3 +308,21 @@
 [data-diseno="nuevo"] [data-ui="boton-tinta"]:hover:not(:disabled) {
   background-color: var(--color-gray-800) !important;
 }
+
+/* Acciones por fila escritas con texto, no con icono (Descripciones): no traen espacio propio */
+[data-diseno="nuevo"] [data-ui^="accion-fila"][data-texto] {
+  padding: 0.375rem 0.75rem;
+}
+
+/* Pie de los filtros de Registros: en el celular, la nota arriba y los botones debajo */
+[data-diseno="nuevo"] [data-ui="pie-filtros"] {
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+[data-diseno="nuevo"] [data-ui="pie-filtros"] > :last-child {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+[data-diseno="nuevo"] [data-ui="pie-filtros"] > :last-child > * {
+  margin-inline: 0;
+}
