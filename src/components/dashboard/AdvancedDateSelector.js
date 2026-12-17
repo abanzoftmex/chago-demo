@@ -33,9 +33,13 @@ const AdvancedDateSelector = ({ currentDate, onDateChange, onSuccess, onError, a
   const dropdownRef = useRef(null);
   const yearDropdownRef = useRef(null);
 
+  // Espera a que cargue el negocio: sin tenantId, transactionService cae a la
+  // colección heredada "transactions", que las reglas niegan a usuarios con tenant.
+  const tenantId = tenantInfo?.id;
   useEffect(() => {
+    if (!tenantId) return;
     loadAvailableData();
-  }, []);
+  }, [tenantId]);
 
   useEffect(() => {
     if (availableData.years.length > 0) {
