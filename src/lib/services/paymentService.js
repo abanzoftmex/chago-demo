@@ -167,7 +167,7 @@ export const paymentService = {
           });
           for (const to of recipients) {
             try {
-              await sendEmailWithRateLimit(to, subject, html);
+              await sendEmailWithRateLimit(to, subject, html, tenantId);
             } catch (e) {
               console.error('Error sending to recipient', to, e);
             }
