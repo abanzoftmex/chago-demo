@@ -1,0 +1,48 @@
+rules_version = '2';
+
+// Las rutas llevan el negocio, y aquí se consulta en Firestore si quien pide es
+// miembro activo. Esa consulta necesita que el agente de Storage tenga el rol
+// `roles/firebaserules.firestoreServiceAgent`: sin él, se niega todo.
+// Ver docs/archivos-adjuntos.md antes de publicar.
+//
+// Los enlaces guardados en cada adjunto (`fileUrl`) llevan su propio token y no
+// pasan por estas reglas: por eso los archivos de antes se siguen abriendo.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function miembro(tenantId) {
+      return firestore.get(/databases/(default)/documents/tenants/$(tenantId)/members/$(request.auth.uid)).data;
+    }
+    function tieneRol(tenantId, roles) {
+      return request.auth != null &&
+        miembro(tenantId).status == 'active' &&
+        miembro(tenantId).role in roles;
+    }
+
+    // Comprobantes de transacciones y pagos (adjuntosService).
+    // No se sobrescriben, y los borra el servidor (/api/files/delete).
+    match /tenants/{tenantId}/adjuntos/{transactionId}/{fileName} {
+      allow get: if tieneRol(tenantId, ['admin', 'contador', 'viewer']);
+      allow create: if tieneRol(tenantId, ['admin', 'contador']) &&
+        resource == null &&
+        request.resource.size <= 10 * 1024 * 1024;
+    }
+
+    // Logo (settingsService): público para verse, solo lo cambia su administrador.
+    match /branding/{fileName} {
+      allow get: if true;
+    }
+    match /branding/{tenantId}/{fileName} {
+      allow get: if true;
+      allow create, update: if tieneRol(tenantId, ['admin']);
+    }
+
+    // TRANSICIÓN: rutas de antes, abiertas como hasta ahora para las pestañas que
+    // sigan con la versión anterior de la aplicación. Se cierran con storage.rules.
+    match /transactions/{transactionId}/{fileName} {
+      allow read, write: if request.auth != null;
+    }
+    match /payment-attachments/{transactionId}/{fileName} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}

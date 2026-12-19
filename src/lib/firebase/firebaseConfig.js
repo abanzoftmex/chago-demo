@@ -51,11 +51,12 @@ if (process.env.NEXT_PUBLIC_USE_EMULATOR === "true" && typeof window !== "undefi
   globalThis.__emuladoresConectados = true;
   // Import dinámico: así el código de los emuladores no entra en el bundle de
   // producción, donde esta rama nunca se ejecuta.
-  Promise.all([import("firebase/auth"), import("firebase/firestore")]).then(
-    ([{ connectAuthEmulator }, { connectFirestoreEmulator }]) => {
+  Promise.all([import("firebase/auth"), import("firebase/firestore"), import("firebase/storage")]).then(
+    ([{ connectAuthEmulator }, { connectFirestoreEmulator }, { connectStorageEmulator }]) => {
       connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
       connectFirestoreEmulator(db, "127.0.0.1", 8080);
-      console.log("🧪 Conectado a los emuladores de Auth (9099) y Firestore (8080)");
+      connectStorageEmulator(storage, "127.0.0.1", 9199);
+      console.log("🧪 Conectado a los emuladores de Auth (9099), Firestore (8080) y Storage (9199)");
     }
   );
 }

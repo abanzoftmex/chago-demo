@@ -46,11 +46,12 @@ test('ensayo con solo UNO de los dos emuladores: tampoco (Auth y Firestore, o ni
     assert.equal(appsInicializadas({ NEXT_PUBLIC_USE_EMULATOR: 'true', FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9099' }).apps, 0);
 });
 
-test('ensayo con los dos emuladores de servidor puestos: se inicializa', () => {
-    const r = appsInicializadas({
+test('ensayo con los tres emuladores de servidor puestos: se inicializa; sin el de archivos, no', () => {
+    const sinArchivos = {
         NEXT_PUBLIC_USE_EMULATOR: 'true',
         FIRESTORE_EMULATOR_HOST: '127.0.0.1:8080',
         FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9099',
-    });
-    assert.equal(r.apps, 1);
+    };
+    assert.equal(appsInicializadas(sinArchivos).apps, 0);
+    assert.equal(appsInicializadas({ ...sinArchivos, FIREBASE_STORAGE_EMULATOR_HOST: '127.0.0.1:9199' }).apps, 1);
 });

@@ -365,7 +365,7 @@ const TransactionForm = ({
               const file = files[i];
               
               try {
-                const attachment = await paymentService.uploadFile(file, result.id);
+                const attachment = await paymentService.uploadFile(file, result.id, tenantId);
                 attachments.push(attachment);
               } catch (fileError) {
                 toast.error(`Error subiendo ${file.name}: ${fileError.message}`);
