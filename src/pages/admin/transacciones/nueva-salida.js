@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useRouter } from "next/router";
 import AdminLayout from "../../../components/layout/AdminLayout";
 import TransactionForm from "../../../components/forms/TransactionForm";
+import { useDisenoNuevo } from "../../../lib/hooks/useDisenoNuevo";
+import EncabezadoPagina from "../../../components/layout/disenoNuevo/EncabezadoPagina";
 import ProtectedRoute from "../../../components/auth/ProtectedRoute";
 import { useAuth } from "../../../context/AuthContextMultiTenant";
 import { useToast } from "../../../components/ui/Toast";
@@ -9,6 +11,7 @@ import { useToast } from "../../../components/ui/Toast";
 const NuevaSalida = () => {
   const router = useRouter();
   const { checkPermission } = useAuth();
+  const disenoNuevo = useDisenoNuevo();
   const toast = useToast();
 
   // Check permissions based on user role
@@ -43,6 +46,27 @@ const NuevaSalida = () => {
               >
                 Volver al Dashboard
               </button>
+            </div>
+          </div>
+        </AdminLayout>
+      </ProtectedRoute>
+    );
+  }
+
+  // Diseño nuevo: mismo formulario, sin el recuadro de color ni el doble margen.
+  if (disenoNuevo) {
+    return (
+      <ProtectedRoute>
+        <AdminLayout>
+          <div className="mx-auto max-w-6xl space-y-6">
+            <EncabezadoPagina titulo="Nueva salida" descripcion="Registra un gasto o un pago del negocio." onVolver={handleCancel} />
+            <div className="rounded-3xl border border-gray-200 bg-white p-6 sm:p-8">
+              <TransactionForm
+                  type="salida"
+                  onSuccess={handleSuccess}
+                  onCancel={handleCancel}
+                  className="max-w-none"
+                              />
             </div>
           </div>
         </AdminLayout>

@@ -387,7 +387,7 @@ export default function SubconceptosPage() {
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                             <div className="flex items-center justify-end space-x-2">
-                              <button
+                              <button data-ui="accion-fila"
                                 onClick={() => handleEditSubconcept(subconcept)}
                                 className="bg-orange-100 hover:bg-orange-200 text-orange-600 hover:text-orange-800 py-1.5 px-2.5 rounded-md transition-colors flex items-center"
                                 title="Editar subconcepto"
@@ -396,7 +396,7 @@ export default function SubconceptosPage() {
                                 <PencilIcon className="h-4 w-4" />
                               </button>
                               {userRole !== 'contador' && userRole !== 'director_general' && (
-                                <button
+                                <button data-ui="accion-fila-peligro"
                                   onClick={() => !subconcept.locked && handleDeleteSubconcept(subconcept)}
                                   disabled={subconcept.locked}
                                   className={

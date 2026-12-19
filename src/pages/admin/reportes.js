@@ -18,6 +18,8 @@ import { providerService } from "../../lib/services/providerService";
 import { carryoverService } from "../../lib/services/carryoverService";
 import { DIVISIONS, formatDivision } from "../../lib/constants/divisions";
 import { useAuth } from "../../context/AuthContextMultiTenant";
+import { useDisenoNuevo } from "../../lib/hooks/useDisenoNuevo";
+import EncabezadoPagina from "../../components/layout/disenoNuevo/EncabezadoPagina";
 import useReportStore from "../../lib/stores/reportStore";
 import TreeComparisonSection from "../../components/reports/TreeComparisonSection";
 import WeeklyBreakdownEntradas from "../../components/reports/WeeklyBreakdownEntradas";
@@ -110,6 +112,7 @@ const SHOW_BALANCE_BREAKDOWN = false;
 const Reportes = () => {
   const { success, error } = useToast();
   const { user, tenantInfo } = useAuth();
+  const disenoNuevo = useDisenoNuevo();
   const tenantId = useMemo(() => tenantInfo?.id, [tenantInfo?.id]);
   const { showIncomeInBreakdown, toggleShowIncomeInBreakdown } = useReportStore();
   const [loading, setLoading] = useState(false);
@@ -937,8 +940,10 @@ const Reportes = () => {
       ]}
     >
       <div className="space-y-6">
+        {disenoNuevo && <EncabezadoPagina titulo="Reportes" descripcion={reportPeriodLabel} />}
         {/* Filters Section */}
         <div className="bg-background rounded-lg border border-border p-6">
+          {!disenoNuevo && (
           <div className="mb-4">
             <h2 className="text-xl font-semibold text-foreground flex items-center">
               <ChartBarIcon className="h-5 w-5 mr-2" />
@@ -948,6 +953,7 @@ const Reportes = () => {
               {reportPeriodLabel}
             </p>
           </div>
+          )}
 
           {/* Primera fila: Rango de fechas + Tipo + Estatus */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1123,7 +1129,8 @@ const Reportes = () => {
               disabled={loading}
               variant="primary"
               size="md"
-              className="inline-flex items-center !bg-[#38425b] hover:!bg-[#2f3749] focus:!ring-[#38425b]"
+              data-ui="boton-principal"
+              className={disenoNuevo ? "inline-flex items-center" : "inline-flex items-center !bg-[#38425b] hover:!bg-[#2f3749] focus:!ring-[#38425b]"}
             >
               {loading ? "Generando..." : "Generar Reporte"}
             </Button>
@@ -1134,6 +1141,7 @@ const Reportes = () => {
                 disabled={!stats || exporting}
                 variant="outline"
                 size="sm"
+                data-ui="boton-secundario"
                 className="inline-flex items-center border-green-500 text-green-600 hover:bg-green-50"
               >
                 <DocumentArrowDownIcon className="h-4 w-4 mr-2" />
@@ -1144,6 +1152,7 @@ const Reportes = () => {
                 disabled={!stats || exporting}
                 variant="outline"
                 size="sm"
+                data-ui="boton-secundario"
                 className="inline-flex items-center border-red-500 text-red-600 hover:bg-red-50"
               >
                 <DocumentArrowDownIcon className="h-4 w-4 mr-2" />

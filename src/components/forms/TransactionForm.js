@@ -901,10 +901,11 @@ const TransactionForm = ({
 
 
         {/* Form Actions */}
-        <div className="flex justify-end space-x-3 pt-4 border-t">
+        <div data-ui="acciones-formulario" className="flex justify-end space-x-3 pt-4 border-t">
           {onCancel && (
             <button
               type="button"
+              data-ui="boton-secundario"
               onClick={onCancel}
               disabled={loading}
               className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-md hover:bg-gray-200 focus:ring-2 focus:ring-gray-500 disabled:opacity-50"
@@ -915,6 +916,7 @@ const TransactionForm = ({
           <button
             type="submit"
             disabled={loading}
+            data-ui={type === "salida" ? "boton-tinta" : "boton-principal"}
             className="px-4 py-2 text-sm font-medium text-white bg-primary border border-transparent rounded-md hover:bg-orange-700 focus:ring-2 focus:ring-orange-500 disabled:opacity-50 flex items-center"
           >
             {loading && (

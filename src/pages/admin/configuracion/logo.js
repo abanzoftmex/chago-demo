@@ -4,9 +4,12 @@ import AdminLayout from "../../../components/layout/AdminLayout";
 import { settingsService } from "../../../lib/services/settingsService";
 import { useToast } from "../../../components/ui/Toast";
 import { useAuth } from "../../../context/AuthContextMultiTenant";
+import { useDisenoNuevo } from "../../../lib/hooks/useDisenoNuevo";
+import EncabezadoPagina from "../../../components/layout/disenoNuevo/EncabezadoPagina";
 
 const ConfiguracionLogo = () => {
   const { tenantInfo } = useAuth();
+  const disenoNuevo = useDisenoNuevo();
   const tenantId = useMemo(() => tenantInfo?.id, [tenantInfo?.id]);
   const [currentLogoUrl, setCurrentLogoUrl] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -72,13 +75,18 @@ const ConfiguracionLogo = () => {
         { name: "Logo" },
       ]}
     >
-      <div className="bg-white border border-gray-200 rounded-2xl p-6 max-w-lg">
+      {disenoNuevo && (
         <div className="mb-6">
-          <h2 className="text-2xl font-bold text-gray-900">Logo del sistema</h2>
-          <p className="text-gray-600 mt-1">
-            Sube el logo que aparecerá en el menú lateral.
-          </p>
+          <EncabezadoPagina titulo="Logo del negocio" descripcion="Aparece en la barra superior para todo tu equipo" />
         </div>
+      )}
+      <div className="bg-white border border-gray-200 rounded-2xl p-6 max-w-lg">
+        {!disenoNuevo && (
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-gray-900">Logo del sistema</h2>
+            <p className="text-gray-600 mt-1">Sube el logo que aparecerá en el menú lateral.</p>
+          </div>
+        )}
 
         {loading ? (
           <div className="flex items-center justify-center h-24">

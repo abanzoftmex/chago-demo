@@ -5,6 +5,9 @@ import TransactionForm from "../../../components/forms/TransactionForm";
 import TransactionCsvImportModal from "../../../components/forms/TransactionCsvImportModal";
 import ProtectedRoute from "../../../components/auth/ProtectedRoute";
 import AdvancedDateSelector from "../../../components/dashboard/AdvancedDateSelector";
+import { useDisenoNuevo } from "../../../lib/hooks/useDisenoNuevo";
+import EncabezadoPagina, { BotonPrincipal, BotonSecundario } from "../../../components/layout/disenoNuevo/EncabezadoPagina";
+import { Download, Plus, Upload } from "lucide-react";
 import { useAuth } from "../../../context/AuthContextMultiTenant";
 import { useToast } from "../../../components/ui/Toast";
 import { transactionService } from "../../../lib/services/transactionService";
@@ -24,6 +27,7 @@ import {
   catalogByNameMap,
 } from "../../../lib/catalogs/catalogosHelpers";
 import ConceptHierarchyStacked from "../../../components/transactions/ConceptHierarchyStacked";
+import EstadoPago, { ContadoresEstado } from "../../../components/transacciones/disenoNuevo/EstadoPago";
 import {
   PlusIcon,
   ArrowTrendingUpIcon,
@@ -62,6 +66,7 @@ function formatCurrencyMx(amount) {
 const Ingresos = () => {
   const router = useRouter();
   const { tenantInfo, TENANT_ROLES } = useAuth();
+  const disenoNuevo = useDisenoNuevo();
   const [showForm, setShowForm] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState(null);
   const [transactions, setTransactions] = useState([]);
@@ -298,6 +303,17 @@ const Ingresos = () => {
   };
 
   const getStatusBadge = (status, transaction = null) => {
+    if (disenoNuevo) {
+      return (
+        <EstadoPago
+          status={status}
+          total={transaction?.amount || 0}
+          pagado={transaction ? getPaidAmount(transaction) : 0}
+          restante={transaction ? getRemainingAmount(transaction) : undefined}
+          formatCurrency={formatCurrencyMx}
+        />
+      );
+    }
     const statusConfig = {
       pendiente: {
         color: "bg-red-100 text-red-800 border border-red-200",
@@ -694,6 +710,43 @@ const Ingresos = () => {
         ]}
       >
         <div className="space-y-6">
+          {disenoNuevo ? (
+            <EncabezadoPagina
+              titulo="Entradas"
+              selectorMes={
+                <AdvancedDateSelector
+                      currentDate={currentDate}
+                      onDateChange={handleDateChange}
+                      onSuccess={notifySuccess}
+                      onError={notifyError}
+                      accentColor="green"
+                                    />
+              }
+              descripcion={currentMonthName}
+              detalle={`${transactions.length} entradas registradas`}
+              acciones={
+                canManageTransactions && (
+                  <>
+                    <BotonSecundario onClick={exportToCSV}>
+                      <Download className="size-4" aria-hidden="true" />
+                      Exportar CSV
+                    </BotonSecundario>
+                    <BotonSecundario onClick={() => setShowImportModal(true)}>
+                      <Upload className="size-4" aria-hidden="true" />
+                      Importar CSV
+                    </BotonSecundario>
+                    {!showForm && (
+                      <BotonPrincipal tipo="entrada" onClick={handleNewTransaction}>
+                        <Plus className="size-4" strokeWidth={2.5} aria-hidden="true" />
+                        Nueva entrada
+                      </BotonPrincipal>
+                    )}
+                  </>
+                )
+              }
+            />
+          ) : (
+          <>
           {/* Top-right utility buttons */}
           {canManageTransactions && (
             <div className="flex justify-end gap-1.5">
@@ -753,6 +806,9 @@ const Ingresos = () => {
             </div>
           </div>
 
+          </>
+          )}
+
           {/* Transaction Form */}
           {showForm && (
             <div className="bg-background rounded-lg border border-border overflow-hidden">
@@ -807,7 +863,7 @@ const Ingresos = () => {
               <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4 border-b border-gray-200">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <div className="flex items-center space-x-3">
-                    <div className="p-2 bg-green-600 rounded-lg">
+                    <div data-ui="icono-seccion" className="p-2 bg-green-600 rounded-lg">
                       <ArrowTrendingUpIcon className="h-4 w-4 text-white" />
                     </div>
                     <div>
@@ -820,6 +876,9 @@ const Ingresos = () => {
                     </div>
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
+                    {disenoNuevo ? (
+                      <ContadoresEstado pendiente={statusCounts.pendiente} parcial={statusCounts.parcial} pagado={statusCounts.pagado} masculino />
+                    ) : (
                     <div className="flex items-center space-x-2">
                       <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
                         {statusCounts.pendiente} Pendientes
@@ -831,6 +890,7 @@ const Ingresos = () => {
                         {statusCounts.pagado} Pagados
                       </span>
                     </div>
+                    )}
                     <div className="w-full md:w-80">
                       <div className="relative">
                         <input
@@ -931,7 +991,7 @@ const Ingresos = () => {
                           <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
                             Proveedor
                           </th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-green-900 uppercase tracking-wider bg-green-200">
+                          <th data-ui="col-monto" className="px-4 py-3 text-left text-xs font-semibold text-green-900 uppercase tracking-wider bg-green-200">
                             Monto
                           </th>
                           <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
@@ -963,7 +1023,7 @@ const Ingresos = () => {
                               <td className="px-4 py-3 whitespace-nowrap text-xs text-foreground">
                                 {getProviderLabel(transaction)}
                               </td>
-                              <td className="px-4 py-3 whitespace-nowrap text-xs font-semibold text-green-800 bg-green-50">
+                              <td data-ui="col-monto" className="px-4 py-3 whitespace-nowrap text-xs font-semibold text-green-800 bg-green-50">
                                 <span className={transaction.voided ? "line-through opacity-60" : ""}>{formatCurrencyMx(transaction.amount)}</span>
                                 {transaction.voided && (
                                   <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-200 text-gray-700">Anulada</span>
@@ -978,7 +1038,8 @@ const Ingresos = () => {
                                     <button
                                       onClick={() => handleEditTransaction(transaction)}
                                       disabled={transaction.locked}
-                                      className="bg-red-100 hover:bg-red-200 text-red-600 hover:text-red-800 py-1.5 px-2.5 rounded-md transition-colors flex items-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-red-100"
+                                      data-ui="accion-fila"
+                                    className="bg-red-100 hover:bg-red-200 text-red-600 hover:text-red-800 py-1.5 px-2.5 rounded-md transition-colors flex items-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-red-100"
                                       title={
                                         transaction.locked
                                           ? "Viene del punto de venta: se corrige allá, no aquí"
@@ -992,6 +1053,7 @@ const Ingresos = () => {
                                     onClick={() =>
                                       handleViewDetails(transaction.id)
                                     }
+                                    data-ui="accion-fila"
                                     className="bg-red-100 hover:bg-red-200 text-red-600 hover:text-red-800 py-1.5 px-2.5 rounded-md transition-colors cursor-pointer"
                                     title="Ver detalles"
                                   >

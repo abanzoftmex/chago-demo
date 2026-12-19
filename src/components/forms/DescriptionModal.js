@@ -143,7 +143,7 @@ const DescriptionModal = ({
           </div>
 
           <div className="flex justify-end space-x-3">
-            <button
+            <button data-ui="boton-secundario"
               type="button"
               onClick={handleClose}
               disabled={loading}
@@ -151,7 +151,7 @@ const DescriptionModal = ({
             >
               Cancelar
             </button>
-            <button
+            <button data-ui="boton-principal"
               type="submit"
               disabled={loading}
               className="px-4 py-2 text-sm font-medium text-white bg-primary border border-transparent rounded-md hover:bg-orange-700 focus:ring-2 focus:ring-orange-500 disabled:opacity-50 flex items-center"

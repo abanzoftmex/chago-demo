@@ -113,7 +113,7 @@ export default function DescripcionesPage() {
               Gestiona las descripciones para categorizar transacciones
             </p>
           </div>
-          <button
+          <button data-ui="boton-principal"
             onClick={handleCreateDescription}
             className="mt-4 sm:mt-0 inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
           >
@@ -256,13 +256,13 @@ export default function DescripcionesPage() {
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                           <div className="flex items-center justify-end space-x-2">
-                            <button
+                            <button data-ui="accion-fila" data-texto
                               onClick={() => handleEditDescription(description)}
                               className="text-primary hover:text-blue-900"
                             >
                               Editar
                             </button>
-                            <button
+                            <button data-ui="accion-fila-peligro" data-texto
                               onClick={() =>
                                 handleDeleteDescription(description)
                               }

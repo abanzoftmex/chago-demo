@@ -4,6 +4,8 @@ import { useRouter } from "next/router";
 import AdminLayout from "../../../../components/layout/AdminLayout";
 import PaymentManager from "../../../../components/forms/PaymentManager";
 import FileUpload from "../../../../components/ui/FileUpload";
+import DetalleTransaccion from "../../../../components/transacciones/disenoNuevo/DetalleTransaccion";
+import { useDisenoNuevo } from "../../../../lib/hooks/useDisenoNuevo";
 import { transactionService } from "../../../../lib/services/transactionService";
 import { conceptService } from "../../../../lib/services/conceptService";
 import { subconceptService } from "../../../../lib/services/subconceptService";
@@ -137,6 +139,9 @@ const TransactionDetail = () => {
   const router = useRouter();
   const { id } = router.query;
   const { user, userRole, tenantInfo } = useAuth();
+  const disenoNuevo = useDisenoNuevo();
+  // Diseño nuevo: cada clic en «Registrar pago» de arriba abre el formulario de PaymentManager.
+  const [abrirPago, setAbrirPago] = useState(0);
 
   // Memoize tenantId to prevent unnecessary re-renders
   const tenantId = useMemo(() => tenantInfo?.id, [tenantInfo?.id]);
@@ -553,7 +558,39 @@ const TransactionDetail = () => {
 
   return (
     <AdminLayout>
-      <div className="px-5">
+      <div className={disenoNuevo ? undefined : "px-5"}>
+        {disenoNuevo ? (
+          <DetalleTransaccion
+            id={id}
+            transaction={transaction}
+            general={general}
+            concept={concept}
+            subconcept={subconcept}
+            provider={provider}
+            metricas={paymentMetrics}
+            formatCurrency={formatCurrency}
+            formatDate={formatDate}
+            formatDateTime={formatDateTime}
+            puedeRegistrarPago={!["director", "director_general"].includes(userRole) && !transaction.locked}
+            puedeEliminar={!["contador", "director_general"].includes(userRole) && !transaction.locked}
+            eliminando={deleting}
+            abrirPago={abrirPago}
+            onRegistrarPago={() => setAbrirPago((n) => n + 1)}
+            onPaymentUpdate={handlePaymentUpdate}
+            onVolver={() => router.push("/admin/transacciones/historial")}
+            onEliminar={() => {
+              setDeleteReasonError("");
+              setDeleteReason("");
+              setShowDeleteModal(true);
+            }}
+            onVerCuentas={() => setShowProviderModal(true)}
+            onAgregarArchivos={() => setShowFileUpload(true)}
+            subiendoArchivos={uploadingFiles}
+            onVerArchivo={handleViewFile}
+            onEliminarArchivo={handleDeleteFile}
+          />
+        ) : (
+        <>
         {/* Transaction Header - Compact */}
         <div className="flex items-center justify-between mb-6 bg-background rounded-lg border border-border p-4">
           <div className="flex items-center space-x-3">
@@ -852,6 +889,8 @@ const TransactionDetail = () => {
             </button>
           )}
         </div>
+        </>
+        )}
 
         {/* Delete Reason Modal */}
         {showDeleteModal && (

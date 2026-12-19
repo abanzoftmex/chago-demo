@@ -1,0 +1,328 @@
+/*
+ * Diseño nuevo (función en prueba por negocio) — dirección «Hoy primero».
+ *
+ * TODA regla de este archivo va acotada a [data-diseno="nuevo"], que AdminLayout
+ * solo pone cuando el negocio lo tiene encendido (lib/diseno.js). Apagado, nada de
+ * aquí coincide y la aplicación se ve exactamente igual que siempre.
+ * Lo verifica tests/unit/diseno.test.mjs.
+ *
+ * Los tokens van en `:root:has([data-diseno="nuevo"])` y no en el contenedor del
+ * layout: diálogos, avisos y menús de react-select se pintan en <body>, fuera del
+ * layout, y también deben verse con el diseño nuevo.
+ *
+ * Fase 1: fundamentos. Tailwind v4 compila cada color a una variable
+ * (`bg-blue-600` → `var(--color-blue-600)`), así que reasignar las paletas aquí
+ * cambia toda la aplicación sin tocar los componentes:
+ *   gris  → piedra cálida (fondos, bordes, texto)
+ *   azul  → pino, el color de acción de la marca (botones, enlaces, foco)
+ *   verde, rojo, naranja… se quedan: significan entradas, salidas, avisos.
+ */
+
+:root:has([data-diseno="nuevo"]) {
+  /* Tokens semánticos (globals.css) */
+  --background: #fbfaf7;
+  --foreground: #1c1917;
+  --primary: #14532d;
+  --primary-foreground: #f0fdf4;
+  --secondary: #f3f0e8;
+  --secondary-foreground: #1c1917;
+  --muted: #f6f4ee;
+  --muted-foreground: #57514a;
+  --border: #e7e3da;
+  --input: #ffffff;
+  --ring: #1f6b45;
+
+  /* Gris → piedra cálida. 500 y más oscuros pasan 4.5:1 sobre blanco y sobre 50. */
+  --color-gray-50: #fbfaf7;
+  --color-gray-100: #f3f0e8;
+  --color-gray-200: #e7e3da;
+  --color-gray-300: #d6d1c6;
+  --color-gray-400: #a8a196;
+  --color-gray-500: #6e665b;
+  --color-gray-600: #57514a;
+  --color-gray-700: #433d37;
+  --color-gray-800: #2a2622;
+  --color-gray-900: #1c1917;
+  --color-gray-950: #0f0d0b;
+
+  /* Azul → pino. Blanco sobre 600 da 6.4:1. */
+  --color-blue-50: #f0f7f2;
+  --color-blue-100: #dcefe2;
+  --color-blue-200: #b9dec6;
+  --color-blue-300: #8cc5a2;
+  --color-blue-400: #57a57a;
+  --color-blue-500: #2f855a;
+  --color-blue-600: #1f6b45;
+  --color-blue-700: #14532d;
+  --color-blue-800: #0f4224;
+  --color-blue-900: #0b331c;
+  --color-blue-950: #062012;
+
+  /* Esquinas un poco más suaves */
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+
+  /* react-select (forms/treeSelectStyles.js): el foco deja el naranja por el pino */
+  --dn-select-foco: #1f6b45;
+  --dn-select-anillo: #1f6b4533;
+  --dn-select-borde: #d6d1c6;
+}
+
+:root:has([data-diseno="nuevo"]) body {
+  font-family: var(--font-dn-sans), system-ui, -apple-system, sans-serif;
+}
+
+:root:has([data-diseno="nuevo"]) ::selection {
+  background: #dcefe2;
+  color: #0b331c;
+}
+
+/* Cifras alineadas en columnas: montos que se leen de un vistazo */
+[data-diseno="nuevo"] table,
+[data-diseno="nuevo"] .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clases heredadas de globals.css con colores fijos */
+:root:has([data-diseno="nuevo"]) .btn-primary {
+  border-radius: 0.75rem;
+}
+:root:has([data-diseno="nuevo"]) .btn-primary:hover {
+  background: #0f4224;
+}
+:root:has([data-diseno="nuevo"]) .btn-secondary {
+  border-radius: 0.75rem;
+}
+:root:has([data-diseno="nuevo"]) .btn-secondary:hover {
+  background: #e7e3da;
+}
+:root:has([data-diseno="nuevo"]) .form-input {
+  border-radius: 0.75rem;
+}
+:root:has([data-diseno="nuevo"]) .form-input:focus {
+  box-shadow: 0 0 0 3px #1f6b4526;
+}
+
+/*
+ * Fase 4 — Movimientos. Las páginas marcan piezas con data-ui="…" (un atributo
+ * sin efecto visual por sí mismo) y aquí se reestilan solo con el diseño nuevo.
+ */
+
+/* El icono de color junto al título de cada tabla: el título basta */
+[data-diseno="nuevo"] [data-ui="icono-seccion"] {
+  display: none;
+}
+
+/* Monto: sin columna pintada de rojo/verde; cifra legible y alineada */
+[data-diseno="nuevo"] th[data-ui="col-monto"] {
+  background: transparent;
+  color: var(--color-gray-600);
+  font-weight: 500;
+  text-align: right;
+}
+[data-diseno="nuevo"] td[data-ui="col-monto"] {
+  background: transparent;
+  color: var(--color-gray-900);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Acciones por fila (editar, ver): neutras, no de color */
+[data-diseno="nuevo"] [data-ui="accion-fila"] {
+  background: #ffffff;
+  border: 1px solid var(--color-gray-200);
+  border-radius: 0.625rem;
+  color: var(--color-gray-700);
+}
+[data-diseno="nuevo"] [data-ui="accion-fila"]:hover:not(:disabled) {
+  background: var(--color-gray-100);
+  color: var(--color-gray-900);
+}
+
+/*
+ * Fase 5 — El naranja era el color de marca de la versión anterior: queda en el
+ * foco de los campos y en el hover de botones que ya son pino (bg-primary
+ * hover:bg-orange-700). Solo en esos estados de interacción pasa a pino; el
+ * naranja que significa aviso (insignias, diálogos de advertencia) se queda.
+ */
+:root:has([data-diseno="nuevo"]) .focus\:ring-orange-500:focus,
+:root:has([data-diseno="nuevo"]) .focus-within\:ring-orange-500:focus-within {
+  --tw-ring-color: var(--ring);
+}
+:root:has([data-diseno="nuevo"]) .focus\:border-orange-500:focus {
+  border-color: var(--ring);
+}
+:root:has([data-diseno="nuevo"]) .bg-primary.hover\:bg-orange-700:hover {
+  background-color: var(--color-blue-800);
+}
+
+/*
+ * Tablas semanales (Reportes y «El mes a detalle»): los encabezados y la columna de
+ * totales iban rellenos de lima o rosa. Dentro de la tabla, los tonos claros pasan
+ * a piedra y el lima fuerte a pino: el fondo queda neutro y el color se queda en
+ * el texto y las cifras (entrada = pino, salida = rojo).
+ */
+[data-diseno="nuevo"] [data-ui="tabla-semanal"] {
+  --color-lime-50: #fbfaf7;
+  --color-lime-100: #f6f4ee;
+  --color-lime-200: #f3f0e8;
+  --color-lime-300: #8cc5a2;
+  --color-lime-400: #57a57a;
+  --color-lime-500: #2f855a;
+  --color-lime-600: #1f6b45;
+  --color-lime-700: #14532d;
+  --color-lime-800: #0f4224;
+  --color-lime-900: #0b331c;
+  --color-red-50: #fbfaf7;
+  --color-red-100: #f6f4ee;
+  --color-red-200: #f3f0e8;
+}
+[data-diseno="nuevo"] [data-ui="tabla-semanal"] thead th {
+  font-weight: 600;
+}
+
+/*
+ * Botones heredados que traen color fijo (algunos con !important de Tailwind):
+ * principal = pino, secundario = blanco con borde. Los marca la página.
+ */
+[data-diseno="nuevo"] [data-ui="boton-principal"] {
+  white-space: nowrap;
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  border-color: transparent !important;
+  border-radius: 0.75rem;
+}
+[data-diseno="nuevo"] [data-ui="boton-principal"]:hover:not(:disabled) {
+  background-color: var(--color-blue-800) !important;
+}
+[data-diseno="nuevo"] [data-ui="boton-principal"]:focus-visible {
+  --tw-ring-color: var(--ring) !important;
+}
+[data-diseno="nuevo"] [data-ui="boton-secundario"] {
+  white-space: nowrap;
+  background-color: #ffffff !important;
+  border: 1px solid var(--color-gray-300) !important;
+  color: var(--color-gray-800) !important;
+  border-radius: 0.75rem;
+}
+[data-diseno="nuevo"] [data-ui="boton-secundario"]:hover:not(:disabled) {
+  background-color: var(--color-gray-100) !important;
+}
+
+/* Tarjetas con icono y contador de color por catálogo: neutros */
+[data-diseno="nuevo"] [data-ui="icono-tarjeta"] {
+  background-color: var(--color-gray-100) !important;
+  color: var(--color-gray-700);
+}
+[data-diseno="nuevo"] [data-ui="icono-tarjeta"] svg {
+  color: var(--color-gray-700) !important;
+}
+[data-diseno="nuevo"] [data-ui="insignia-neutra"] {
+  background-color: var(--color-gray-100) !important;
+  color: var(--color-gray-700) !important;
+}
+
+/* Eliminar: neutro como las demás acciones; el rojo aparece solo al apuntarle */
+[data-diseno="nuevo"] [data-ui="accion-fila-peligro"] {
+  background: #ffffff;
+  border: 1px solid var(--color-gray-200);
+  border-radius: 0.625rem;
+  color: var(--color-gray-700);
+}
+[data-diseno="nuevo"] [data-ui="accion-fila-peligro"]:hover:not(:disabled) {
+  background: var(--color-red-50);
+  border-color: var(--color-red-200);
+  color: var(--color-red-700);
+}
+[data-diseno="nuevo"] [data-ui="accion-fila"]:disabled,
+[data-diseno="nuevo"] [data-ui="accion-fila-peligro"]:disabled {
+  opacity: 0.45;
+}
+
+/* Páginas que traen su propio margen y ancho: el layout nuevo ya los pone */
+[data-diseno="nuevo"] [data-ui="contenedor-pagina"] {
+  max-width: none;
+  padding: 0;
+}
+
+/* Pagos dentro de su tarjeta (detalle de transacción): lista llana, sin caja dentro de caja */
+[data-diseno="nuevo"] [data-ui="lista-pagos"] {
+  border-width: 1px 0 0;
+  border-color: var(--color-gray-100);
+  border-radius: 0;
+}
+[data-diseno="nuevo"] [data-ui="lista-pagos"] > div > div {
+  padding-left: 0;
+  padding-right: 0;
+}
+/* Fila de pago: en pantallas angostas las acciones bajan de renglón en vez de cortarse */
+[data-diseno="nuevo"] [data-ui="lista-pagos"] > div > div > div {
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+[data-diseno="nuevo"] [data-ui="lista-pagos"] > div > div > div > div:last-child {
+  margin-left: 0;
+}
+
+/* Interruptores de activo/pausado (ui/Switch trae rosa o esmeralda fijos): pino */
+[data-diseno="nuevo"] [data-ui="interruptor"] .bg-rose-600,
+[data-diseno="nuevo"] [data-ui="interruptor"] .bg-emerald-600 {
+  background-color: var(--primary);
+}
+
+/* Formularios que repiten dentro de la tarjeta el título que ya da el encabezado de la página */
+[data-diseno="nuevo"] [data-ui="encabezado-formulario"] {
+  display: none;
+}
+
+/* Piezas que el diseño nuevo no necesita (p. ej. la etiqueta «Recurrente» en la lista de recurrentes) */
+[data-diseno="nuevo"] [data-ui="oculto-nuevo"] {
+  display: none;
+}
+/* Etiquetas en tarjetas móviles: bajan de renglón en vez de empujar el monto fuera */
+[data-diseno="nuevo"] [data-ui="fila-chips"] {
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+[data-diseno="nuevo"] [data-ui="fila-chips"] > * {
+  margin-inline: 0 !important;
+  white-space: nowrap;
+}
+
+/* Pie de formulario: la raya de arriba suave (en Tailwind v4 un `border` suelto toma el color del texto) */
+[data-diseno="nuevo"] [data-ui="acciones-formulario"] {
+  border-top-color: var(--color-gray-200);
+}
+/* Acción principal de una salida: tinta, como «Registrar salida» */
+[data-diseno="nuevo"] [data-ui="boton-tinta"] {
+  background-color: var(--color-gray-900) !important;
+  color: var(--color-gray-50) !important;
+  border-color: transparent !important;
+  border-radius: 0.75rem;
+  white-space: nowrap;
+}
+[data-diseno="nuevo"] [data-ui="boton-tinta"]:hover:not(:disabled) {
+  background-color: var(--color-gray-800) !important;
+}
+
+/* Acciones por fila escritas con texto, no con icono (Descripciones): no traen espacio propio */
+[data-diseno="nuevo"] [data-ui^="accion-fila"][data-texto] {
+  padding: 0.375rem 0.75rem;
+}
+
+/* Pie de los filtros de Registros: en el celular, la nota arriba y los botones debajo */
+[data-diseno="nuevo"] [data-ui="pie-filtros"] {
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+[data-diseno="nuevo"] [data-ui="pie-filtros"] > :last-child {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+[data-diseno="nuevo"] [data-ui="pie-filtros"] > :last-child > * {
+  margin-inline: 0;
+}

@@ -2,6 +2,9 @@ import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/router";
 import AdminLayout from "../../../components/layout/AdminLayout";
 import AdvancedDateSelector from "../../../components/dashboard/AdvancedDateSelector";
+import EstadoPago, { ContadoresEstado } from "../../../components/transacciones/disenoNuevo/EstadoPago";
+import { useDisenoNuevo } from "../../../lib/hooks/useDisenoNuevo";
+import EncabezadoPagina from "../../../components/layout/disenoNuevo/EncabezadoPagina";
 import { transactionService } from "../../../lib/services/transactionService";
 import { conceptService } from "../../../lib/services/conceptService";
 import { providerService } from "../../../lib/services/providerService";
@@ -108,6 +111,7 @@ const selectStyles = {
 const Historial = () => {
   const router = useRouter();
   const { tenantInfo } = useAuth();
+  const disenoNuevo = useDisenoNuevo();
 
   const tenantId = useMemo(() => tenantInfo?.id, [tenantInfo?.id]);
 
@@ -427,7 +431,18 @@ const Historial = () => {
     return adjustedDate.toLocaleDateString("es-MX");
   };
 
-  const getStatusBadge = (status) => {
+  const getStatusBadge = (status, transaction = null) => {
+    if (disenoNuevo) {
+      return (
+        <EstadoPago
+          status={status}
+          total={transaction?.amount || 0}
+          pagado={transaction ? getPaidAmount(transaction) : 0}
+          restante={transaction ? getRemainingAmount(transaction) : undefined}
+          formatCurrency={formatCurrency}
+        />
+      );
+    }
     const statusConfig = {
       pendiente: { color: "bg-red-100 text-red-800", text: "Pendiente" },
       parcial: { color: "bg-yellow-100 text-yellow-800", text: "Parcial" },
@@ -641,6 +656,23 @@ const Historial = () => {
       ]}
     >
       <div className="space-y-6">
+        {disenoNuevo ? (
+          <EncabezadoPagina
+            titulo="Historial"
+            descripcion={historialMonthLabel}
+            detalle="Consulta y filtra los movimientos del mes"
+            selectorMes={
+              <AdvancedDateSelector
+                currentDate={selectedDate}
+                onDateChange={handleDateChange}
+                onSuccess={() => {}}
+                onError={() => {}}
+                accentColor="gray"
+              />
+            }
+          />
+        ) : (
+        <>
         {/* Visual header */}
         <div className="bg-gradient-to-r from-slate-50 to-slate-100 rounded-xl p-6 border border-slate-200">
           <div className="flex items-center justify-between">
@@ -670,6 +702,8 @@ const Historial = () => {
             </div>
           </div>
         </div>
+        </>
+        )}
         {/* Filters */}
         <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
           <div className="p-4 space-y-3">
@@ -853,7 +887,7 @@ const Historial = () => {
           <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4 border-b border-gray-200">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center space-x-3">
-                <div className="p-2 bg-slate-600 rounded-lg">
+                <div data-ui="icono-seccion" className="p-2 bg-slate-600 rounded-lg">
                   <ClockIcon className="w-4 h-4 text-white" />
                 </div>
                 <div>
@@ -865,6 +899,9 @@ const Historial = () => {
                   </p>
                 </div>
               </div>
+              {disenoNuevo ? (
+                <ContadoresEstado pendiente={transactionStats.pendiente} parcial={transactionStats.parcial} pagado={transactionStats.pagado} />
+              ) : (
               <div className="flex items-center space-x-2">
                 <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
                   {transactionStats.pendiente}{" "}
@@ -879,6 +916,7 @@ const Historial = () => {
                   Pagadas
                 </span>
               </div>
+              )}
             </div>
           </div>
 
@@ -985,12 +1023,12 @@ const Historial = () => {
                         <td className="px-4 py-3 whitespace-nowrap text-xs">
                           <div className="flex flex-col gap-0.5">
                             <span className={`font-semibold text-gray-900 ${transaction.voided ? "line-through opacity-60" : ""}`}>{formatCurrency(transaction.amount)}</span>{transaction.voided && (<span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-200 text-gray-700">Anulada</span>)}
-                            {(transaction.status === "parcial" || transaction.status === "pagado") && getPaidAmount(transaction) > 0 && (
+                            {!disenoNuevo && (transaction.status === "parcial" || transaction.status === "pagado") && getPaidAmount(transaction) > 0 && (
                               <span className="text-xs text-green-700 bg-green-50 border border-green-200 rounded px-1.5 py-0.5">
                                 Pagado: {formatCurrency(getPaidAmount(transaction))}
                               </span>
                             )}
-                            {(transaction.status === "pendiente" || transaction.status === "parcial") && getRemainingAmount(transaction) > 0 && (
+                            {!disenoNuevo && (transaction.status === "pendiente" || transaction.status === "parcial") && getRemainingAmount(transaction) > 0 && (
                               <span className="text-xs text-gray-600 bg-gray-100 border border-gray-300 rounded px-1.5 py-0.5">
                                 Saldo: {formatCurrency(getRemainingAmount(transaction))}
                               </span>
@@ -998,11 +1036,12 @@ const Historial = () => {
                           </div>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
-                          {getStatusBadge(transaction.status)}
+                          {getStatusBadge(transaction.status, transaction)}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap text-xs font-medium">
                           <button
                             onClick={() => handleViewDetails(transaction.id)}
+                            data-ui="accion-fila"
                             className="bg-orange-100 hover:bg-orange-200 text-orange-600 hover:text-orange-800 py-1.5 px-2.5 rounded-md transition-colors cursor-pointer"
                             title="Ver detalles"
                           >
@@ -1037,7 +1076,7 @@ const Historial = () => {
                               ? "Salida"
                               : "Ambos"}
                           </span>
-                          {getStatusBadge(transaction.status)}
+                          {getStatusBadge(transaction.status, transaction)}
                         </div>
                         {transaction.description && (
                           <p className="text-xs text-foreground mb-1 break-words">

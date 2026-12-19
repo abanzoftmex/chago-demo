@@ -1,14 +1,28 @@
 import { useState, useEffect } from "react";
+import { DM_Sans } from "next/font/google";
 import { useRouter } from "next/router";
 import { useAuth } from "../../context/AuthContextMultiTenant";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
+import BarraSuperior from "./disenoNuevo/BarraSuperior";
+import { useDisenoNuevo } from "../../lib/hooks/useDisenoNuevo";
+import { atributosDiseno } from "../../lib/diseno";
+
+// Tipografía del diseño nuevo. Sin precarga: un negocio con el diseño apagado
+// nunca la descarga (solo se usa con el flag encendido).
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  preload: false,
+});
 
 const AdminLayout = ({ children, title = "Dashboard", breadcrumbs = [] }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const { user, loading } = useAuth();
+  const disenoNuevo = useDisenoNuevo();
   const router = useRouter();
 
   // Check if mobile
@@ -24,6 +38,15 @@ const AdminLayout = ({ children, title = "Dashboard", breadcrumbs = [] }) => {
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
+
+  // La familia del diseño nuevo se expone en <html> para que también la usen
+  // diálogos, avisos y menús que se pintan fuera del layout (en <body>).
+  useEffect(() => {
+    if (!disenoNuevo) return;
+    const raiz = document.documentElement;
+    raiz.style.setProperty("--font-dn-sans", dmSans.style.fontFamily);
+    return () => raiz.style.removeProperty("--font-dn-sans");
+  }, [disenoNuevo]);
 
   // Redirect if not authenticated
   useEffect(() => {
@@ -44,8 +67,21 @@ const AdminLayout = ({ children, title = "Dashboard", breadcrumbs = [] }) => {
     return null;
   }
 
+  // Diseño nuevo («Hoy primero»): barra superior con pestañas en lugar de
+  // Sidebar + Header. Apagado, se pinta el árbol de siempre, sin cambios.
+  if (disenoNuevo) {
+    return (
+      <div className="admin-layout flex h-screen flex-col bg-gray-50" {...atributosDiseno(true)}>
+        <BarraSuperior breadcrumbs={breadcrumbs} />
+        <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50">
+          <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">{children}</div>
+        </main>
+      </div>
+    );
+  }
+
   return (
-    <div className="admin-layout flex h-screen bg-gray-50">
+    <div className="admin-layout flex h-screen bg-gray-50" {...atributosDiseno(disenoNuevo)}>
       {/* Sidebar */}
       <Sidebar
         isOpen={sidebarOpen}

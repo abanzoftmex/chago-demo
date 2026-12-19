@@ -277,7 +277,7 @@ const Proveedores = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <div className="flex items-center justify-end space-x-2">
-                        <button
+                        <button data-ui="accion-fila"
                           onClick={() => {
                             setSelectedProvider(provider);
                             setShowDetailModal(true);
@@ -288,7 +288,7 @@ const Proveedores = () => {
                         >
                           <EyeIcon className="h-4 w-4" />
                         </button>
-                        <button
+                        <button data-ui="accion-fila"
                           onClick={() => handleEditProvider(provider)}
                             className="bg-red-100 hover:bg-red-200 text-red-600 hover:text-red-800 py-1.5 px-2.5 rounded-md transition-colors flex items-center"
                             title="Editar ingreso"
@@ -297,7 +297,7 @@ const Proveedores = () => {
                           <PencilIcon className="h-4 w-4" />
                         </button>
                         {userRole !== 'contador' && (
-                          <button
+                          <button data-ui="accion-fila-peligro"
                             onClick={() => {
                               setSelectedProvider(provider);
                               setShowDeleteModal(true);

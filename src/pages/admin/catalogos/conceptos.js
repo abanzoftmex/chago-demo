@@ -377,7 +377,7 @@ export default function ConceptosPage() {
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                             <div className="flex items-center justify-end space-x-2">
-                              <button
+                              <button data-ui="accion-fila"
                                 onClick={() => handleEditConcept(concept)}
                                 className="bg-red-100 hover:bg-red-200 text-red-600 hover:text-red-800 py-1.5 px-2.5 rounded-md transition-colors flex items-center"
                                 title="Editar concepto"
@@ -386,7 +386,7 @@ export default function ConceptosPage() {
                                 <PencilIcon className="h-4 w-4" />
                               </button>
                               {canDeleteCatalogItems && (
-                                <button
+                                <button data-ui="accion-fila-peligro"
                                   onClick={() => !concept.locked && handleDeleteConcept(concept)}
                                   disabled={concept.locked}
                                   className={

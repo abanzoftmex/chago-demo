@@ -3,11 +3,14 @@ import AdminLayout from "../../../../../components/layout/AdminLayout";
 import ProtectedRoute from "../../../../../components/auth/ProtectedRoute";
 import { useAuth } from "../../../../../context/AuthContextMultiTenant";
 import RecurringExpenseForm from "../../../../../components/forms/RecurringExpenseForm";
+import { useDisenoNuevo } from "../../../../../lib/hooks/useDisenoNuevo";
+import EncabezadoPagina from "../../../../../components/layout/disenoNuevo/EncabezadoPagina";
 
 const EditRecurringIncome = () => {
   const router = useRouter();
   const { id } = router.query;
   const { checkPermission } = useAuth();
+  const disenoNuevo = useDisenoNuevo();
 
   // Check permissions
   const canManageTransactions = checkPermission("canManageTransactions");
@@ -51,6 +54,10 @@ const EditRecurringIncome = () => {
   return (
     <AdminLayout>
       <div className="space-y-6">
+        {disenoNuevo ? (
+          <EncabezadoPagina titulo="Editar entrada recurrente" descripcion="Cambia el monto, la frecuencia o desde cuándo se genera" onVolver={handleCancel} />
+        ) : (
+        <>
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
@@ -68,6 +75,8 @@ const EditRecurringIncome = () => {
             Cancelar
           </button>
         </div>
+        </>
+        )}
 
         {/* Form */}
         <div>
@@ -75,7 +84,7 @@ const EditRecurringIncome = () => {
             type="entrada"
             expenseId={id}
             onSuccess={handleSuccess}
-            className="bg-white rounded-lg shadow-sm border p-6"
+            className={disenoNuevo ? "rounded-3xl border border-gray-200 bg-white p-6 sm:p-7" : "bg-white rounded-lg shadow-sm border p-6"}
           />
         </div>
       </div>
