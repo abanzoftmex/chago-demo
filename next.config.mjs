@@ -1,5 +1,18 @@
+/*
+  Marca de la versión, para avisar a las pestañas abiertas cuando se publica otra
+  (ver src/lib/version.js). En Vercel es el commit. Fuera de ahí es la hora, que se
+  deja en `process.env` porque Next vuelve a leer este archivo en cada proceso de
+  la compilación: con horas distintas, el aviso saldría siempre.
+*/
+const version =
+  process.env.NODE_ENV === "development"
+    ? ""
+    : process.env.VERCEL_GIT_COMMIT_SHA || (process.env.VERSION_DE_COMPILACION ||= String(Date.now()));
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: { NEXT_PUBLIC_VERSION: version },
+
   reactStrictMode: false, // Deshabilitado para demo
 
   async headers() {
