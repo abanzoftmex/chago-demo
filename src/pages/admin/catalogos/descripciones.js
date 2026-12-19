@@ -87,9 +87,9 @@ export default function DescripcionesPage() {
   });
 
   const breadcrumbs = [
-    { label: "Dashboard", href: "/admin/dashboard" },
-    { label: "Catálogos", href: "#" },
-    { label: "Descripciones", href: "/admin/catalogos/descripciones" },
+    { name: "Dashboard", href: "/admin/dashboard" },
+    { name: "Catálogos" },
+    { name: "Descripciones" },
   ];
 
   if (authLoading) {

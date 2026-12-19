@@ -65,8 +65,8 @@ export default function SubconceptosPage() {
       setLoading(true);
       setError(null);
 
+      // El negocio aún no carga: el efecto vuelve a llamar cuando llegue su id
       if (!tenantId) {
-        console.error("No tenant ID available");
         setLoading(false);
         return;
       }
@@ -143,9 +143,9 @@ export default function SubconceptosPage() {
   };
 
   const breadcrumbs = [
-    { label: "Dashboard", href: "/admin/dashboard" },
-    { label: "Catálogos", href: "#" },
-    { label: "Subconceptos", href: "/admin/catalogos/subconceptos" },
+    { name: "Dashboard", href: "/admin/dashboard" },
+    { name: "Catálogos" },
+    { name: "Subconceptos" },
   ];
 
   if (authLoading) {

@@ -5,6 +5,7 @@ import {
   UserIcon,
   PencilIcon,
 } from "@heroicons/react/24/outline";
+import { aFecha } from "../../lib/fechaFirestore";
 
 const UserList = ({ users, currentUserId, onUserUpdated, onEditUser }) => {
   const { user, tenantInfo, TENANT_ROLES } = useAuth();
@@ -229,12 +230,9 @@ const UserList = ({ users, currentUserId, onUserUpdated, onEditUser }) => {
                 </div>
               </div>
 
-              {userData.createdAt && (
+              {aFecha(userData.createdAt) && (
                 <div className="mt-2 text-xs text-gray-500">
-                  Creado:{" "}
-                  {new Date(
-                    userData.createdAt.seconds * 1000
-                  ).toLocaleDateString()}
+                  Creado: {aFecha(userData.createdAt).toLocaleDateString()}
                 </div>
               )}
             </div>

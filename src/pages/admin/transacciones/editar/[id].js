@@ -12,7 +12,7 @@ import { providerService } from "../../../../lib/services/providerService";
 const EditTransaction = () => {
   const router = useRouter();
   const { id } = router.query;
-  const { checkPermission, tenantInfo } = useAuth();
+  const { checkPermission, tenantInfo, user, roleLoading, tenantLoading } = useAuth();
   
   // Memoize tenantId to prevent unnecessary re-renders
   const tenantId = useMemo(() => tenantInfo?.id, [tenantInfo?.id]);
@@ -25,6 +25,10 @@ const EditTransaction = () => {
 
   // Check permissions
   const canManageTransactions = checkPermission("canManageTransactions");
+  // El permiso solo vale cuando ya cargaron el usuario y su rol: antes, checkPermission
+  // responde que no y al abrir o recargar este enlace se echaba al dashboard incluso
+  // a un administrador (mismo patrón que configuracion/catalogos).
+  const authResolved = !!user && !roleLoading && !tenantLoading;
 
   const loadData = useCallback(async () => {
     try {
@@ -67,6 +71,8 @@ const EditTransaction = () => {
   }, [id, router, toast, tenantId]);
 
   useEffect(() => {
+    if (!authResolved) return;
+
     if (!canManageTransactions) {
       toast.error("No tienes permisos para editar transacciones");
       router.push("/admin/dashboard");
@@ -76,7 +82,7 @@ const EditTransaction = () => {
     if (id) {
       loadData();
     }
-  }, [id, canManageTransactions, router, toast, loadData]);
+  }, [id, authResolved, canManageTransactions, router, toast, loadData]);
 
   const handleTransactionSuccess = (updatedTransaction) => {
     toast.success("Transacción actualizada exitosamente");
