@@ -32,6 +32,7 @@ import {
   POS_KIND_SALE,
 } from "../../../lib/server/posTransactionWriter";
 import { missingSalesCatalog } from "../../../lib/server/posCatalog";
+import { rutaAdjunto } from "../../../lib/adjuntos";
 import crypto from "crypto";
 
 export const config = {
@@ -43,7 +44,9 @@ const VALID_PAYMENT_METHODS = ["Efectivo", "Tarjeta Débito", "Tarjeta Crédito"
 async function uploadAttachment(chagoTenantId, transactionId, base64, fileName) {
   const bucket = admin.storage().bucket();
   const buffer = Buffer.from(base64, "base64");
-  const path = `transactions/${transactionId}/${Date.now()}_${fileName}`;
+  // Un folio con "/" partiría la ruta en carpetas.
+  const storedName = `${Date.now()}_${fileName.replaceAll("/", "-")}`;
+  const path = rutaAdjunto(chagoTenantId, transactionId, storedName);
   const file = bucket.file(path);
   const downloadToken = crypto.randomUUID();
 
@@ -57,7 +60,7 @@ async function uploadAttachment(chagoTenantId, transactionId, base64, fileName) 
   const fileUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(path)}?alt=media&token=${downloadToken}`;
 
   return {
-    fileName: `${Date.now()}_${fileName}`,
+    fileName: storedName,
     fileUrl,
     fileType: "application/pdf",
     fileSize: buffer.length,

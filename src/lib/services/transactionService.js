@@ -13,9 +13,9 @@ import {
   startAfter,
   serverTimestamp,
 } from "firebase/firestore";
-import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
-import { db, storage, auth } from "../firebase/firebaseConfig";
+import { db, auth } from "../firebase/firebaseConfig";
 import { logService } from "./logService";
+import { subirAdjunto, borrarAdjuntos } from "./adjuntosService";
 
 // Helper function to get collection path for tenant
 const getTransactionsCollection = (tenantId) => {
@@ -511,69 +511,15 @@ export const transactionService = {
   },
 
   // Upload file to Firebase Storage for transactions
-  async uploadFile(file, transactionId) {
+  async uploadFile(file, transactionId, tenantId) {
+    const validation = this.validateFile(file);
+    if (!validation.isValid) throw new Error(validation.error);
+
     try {
-      console.log("TransactionService - Starting file upload:", {
-        fileName: file.name,
-        fileType: file.type,
-        fileSize: file.size,
-      });
-
-      // Validate file
-      const validation = this.validateFile(file);
-      if (!validation.isValid) {
-        throw new Error(validation.error);
-      }
-
-      // Create unique filename
-      const timestamp = Date.now();
-      const fileName = `${timestamp}_${file.name}`;
-      const filePath = `transactions/${transactionId}/${fileName}`;
-
-      // Upload file with metadata
-      const storageRef = ref(storage, filePath);
-      const metadata = {
-        contentType: file.type || 'application/octet-stream',
-        customMetadata: {
-          originalFileName: file.name,
-          uploadedAt: new Date().toISOString()
-        }
-      };
-
-      const snapshot = await uploadBytes(storageRef, file, metadata);
-      const downloadURL = await getDownloadURL(snapshot.ref);
-
-      return {
-        fileName,
-        fileUrl: downloadURL,
-        fileType: file.type,
-        fileSize: file.size,
-        uploadedAt: new Date(),
-      };
+      return await subirAdjunto(file, transactionId, tenantId);
     } catch (error) {
       console.error("TransactionService - Error uploading file:", error);
       throw new Error("Error al subir el archivo");
-    }
-  },
-
-  // Delete file from Firebase Storage
-  async deleteFile(fileName, transactionId) {
-    try {
-      const filePath = `transactions/${transactionId}/${fileName}`;
-      const storageRef = ref(storage, filePath);
-      await deleteObject(storageRef);
-      console.log(`File ${fileName} deleted successfully from storage`);
-      return true;
-    } catch (error) {
-      // Don't throw error if file doesn't exist - this is expected behavior
-      if (error.code === "storage/object-not-found") {
-        console.log(`File ${fileName} was already deleted or doesn't exist in storage - this is OK`);
-        return true;
-      }
-
-      // For other storage errors, log but don't throw to avoid breaking the flow
-      console.error("Storage error when deleting file:", error);
-      throw new Error("Error al eliminar el archivo del almacenamiento");
     }
   },
 
@@ -587,13 +533,9 @@ export const transactionService = {
         (attachment) => attachment.fileName !== fileName
       );
 
-      // Try to delete file from storage (don't fail if file doesn't exist)
-      try {
-        await this.deleteFile(fileName, transactionId);
-      } catch (storageError) {
-        // Log the storage error but don't fail the entire operation
-        console.warn("Storage deletion warning (continuing with database update):", storageError);
-      }
+      // Primero el archivo: si no se puede borrar, el adjunto sigue a la vista y
+      // se puede reintentar, en vez de desaparecer con su enlace todavía vivo.
+      await borrarAdjuntos({ tenantId, tipo: "transaccion", id: transactionId, fileNames: [fileName] });
 
       // Update transaction document
       await this.update(transactionId, { attachments: updatedAttachments }, user, tenantId);
@@ -614,7 +556,7 @@ export const transactionService = {
 
       // Upload new files
       for (const file of files) {
-        const attachment = await this.uploadFile(file, transactionId);
+        const attachment = await this.uploadFile(file, transactionId, tenantId);
         newAttachments.push(attachment);
       }
 

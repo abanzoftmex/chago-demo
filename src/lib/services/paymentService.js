@@ -11,14 +11,9 @@ import {
   orderBy,
   serverTimestamp,
 } from "firebase/firestore";
-import {
-  ref,
-  uploadBytes,
-  getDownloadURL,
-  deleteObject,
-} from "firebase/storage";
-import { db, storage } from "../firebase/firebaseConfig";
+import { db } from "../firebase/firebaseConfig";
 import { sendEmailWithRateLimit } from "../utils";
+import { subirAdjunto, borrarAdjuntos } from "./adjuntosService";
 import { transactionService } from "./transactionService";
 import { settingsService } from "./settingsService";
 import { conceptService } from "./conceptService";
@@ -32,9 +27,6 @@ const getPaymentsCollection = (tenantId = null) => {
   }
   return "payments";
 };
-
-const COLLECTION_NAME = "payments";
-const STORAGE_PATH = "payment-attachments";
 
 /**
  * Lo que de verdad se cobró o pagó en una lista de pagos.
@@ -57,7 +49,8 @@ export const paymentService = {
         for (const file of files) {
           const attachment = await this.uploadFile(
             file,
-            paymentData.transactionId
+            paymentData.transactionId,
+            tenantId
           );
           attachments.push(attachment);
         }
@@ -314,7 +307,7 @@ export const paymentService = {
       // Upload new files if any
       if (newFiles && newFiles.length > 0) {
         for (const file of newFiles) {
-          const attachment = await this.uploadFile(file, payment.transactionId);
+          const attachment = await this.uploadFile(file, payment.transactionId, tenantId);
           attachments.push(attachment);
         }
       }
@@ -342,10 +335,9 @@ export const paymentService = {
       const payment = await this.getById(id, tenantId);
 
       // Delete attached files from storage
-      if (payment.attachments && payment.attachments.length > 0) {
-        for (const attachment of payment.attachments) {
-          await this.deleteFile(attachment.fileName, payment.transactionId);
-        }
+      const fileNames = (payment.attachments || []).map((a) => a.fileName).filter(Boolean);
+      if (fileNames.length > 0) {
+        await borrarAdjuntos({ tenantId, tipo: "pago", id, fileNames });
       }
 
       // Delete payment document
@@ -364,106 +356,15 @@ export const paymentService = {
   },
 
   // Upload file to Firebase Storage
-  async uploadFile(file, transactionId) {
+  async uploadFile(file, transactionId, tenantId) {
+    const validation = this.validateFile(file);
+    if (!validation.isValid) throw new Error(validation.error);
+
     try {
-      console.log("PaymentService - Starting file upload:", {
-        fileName: file.name,
-        fileType: file.type,
-        fileSize: file.size,
-        lastModified: file.lastModified,
-        isFileInstance: file instanceof File,
-        constructor: file.constructor.name
-      });
-
-      // Validate file
-      const validation = this.validateFile(file);
-      if (!validation.isValid) {
-        throw new Error(validation.error);
-      }
-
-      // Create unique filename
-      const timestamp = Date.now();
-      const fileName = `${timestamp}_${file.name}`;
-      const filePath = `${STORAGE_PATH}/${transactionId}/${fileName}`;
-
-      console.log("PaymentService - Uploading to path:", filePath);
-
-      // Upload file with explicit metadata to ensure proper content type
-      const storageRef = ref(storage, filePath);
-      const metadata = {
-        contentType: file.type || 'application/octet-stream',
-        customMetadata: {
-          originalFileName: file.name,
-          uploadedAt: new Date().toISOString()
-        }
-      };
-
-      console.log("PaymentService - Upload metadata:", metadata);
-
-      const snapshot = await uploadBytes(storageRef, file, metadata);
-      const downloadURL = await getDownloadURL(snapshot.ref);
-
-      console.log("PaymentService - Upload successful:", {
-        fileName,
-        downloadURL,
-        fileType: file.type,
-        fileSize: file.size,
-        contentType: metadata.contentType
-      });
-
-      return {
-        fileName,
-        fileUrl: downloadURL,
-        fileType: file.type,
-        fileSize: file.size,
-        uploadedAt: new Date(),
-      };
+      return await subirAdjunto(file, transactionId, tenantId);
     } catch (error) {
       console.error("PaymentService - Error uploading file:", error);
       throw new Error("Error al subir el archivo");
-    }
-  },
-
-  // Delete file from Firebase Storage
-  async deleteFile(fileName, transactionId) {
-    try {
-      const filePath = `${STORAGE_PATH}/${transactionId}/${fileName}`;
-      const storageRef = ref(storage, filePath);
-      await deleteObject(storageRef);
-      return true;
-    } catch (error) {
-      console.error("Error deleting file:", error);
-      // Don't throw error if file doesn't exist
-      if (error.code !== "storage/object-not-found") {
-        throw new Error("Error al eliminar el archivo");
-      }
-      return true;
-    }
-  },
-
-  // Remove attachment from payment
-  async removeAttachment(paymentId, fileName) {
-    try {
-      const payment = await this.getById(paymentId);
-
-      // Remove attachment from array
-      const updatedAttachments = payment.attachments.filter(
-        (attachment) => attachment.fileName !== fileName
-      );
-
-      // Delete file from storage
-      await this.deleteFile(fileName, payment.transactionId);
-
-      // Update payment document
-      const docRef = doc(db, COLLECTION_NAME, paymentId);
-      await updateDoc(docRef, {
-        attachments: updatedAttachments,
-      });
-
-      return true;
-    } catch (error) {
-      console.error("Error removing attachment:", error);
-      throw new Error("Error al eliminar el archivo adjunto");
     }
   },
 

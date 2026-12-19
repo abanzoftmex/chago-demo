@@ -100,10 +100,11 @@ npm run seed:emulador
 $env:NEXT_PUBLIC_USE_EMULATOR = "true"
 $env:FIRESTORE_EMULATOR_HOST  = "127.0.0.1:8080"
 $env:FIREBASE_AUTH_EMULATOR_HOST = "127.0.0.1:9099"
+$env:FIREBASE_STORAGE_EMULATOR_HOST = "127.0.0.1:9199"
 npm run dev
 ```
 
-Las **tres** variables son necesarias. `NEXT_PUBLIC_USE_EMULATOR` solo redirige el
+Las **cuatro** variables son necesarias. `NEXT_PUBLIC_USE_EMULATOR` solo redirige el
 navegador; las rutas de servidor (dar acceso, borrar usuarios…) usan el Admin SDK, y
 sin las otras dos hablarían con producción. Si falta alguna, el Admin SDK se niega a
 inicializarse y las rutas responden error (ver `lib/firebase/firebaseAdmin.js`).
