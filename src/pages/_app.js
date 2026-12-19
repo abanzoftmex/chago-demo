@@ -4,6 +4,7 @@ import "@/styles/diseno-nuevo.css";
 import { AuthProvider } from "../context/AuthContextMultiTenant";
 import { ToastProvider } from "../components/ui/Toast";
 import ErrorBoundary from "../components/ErrorBoundary";
+import AvisoVersionNueva from "../components/AvisoVersionNueva";
 
 export default function App({ Component, pageProps }) {
 
@@ -16,6 +17,7 @@ export default function App({ Component, pageProps }) {
           <Component {...pageProps} />
         </ToastProvider>
       </AuthProvider>
+      <AvisoVersionNueva />
     </ErrorBoundary>
   );
 }
