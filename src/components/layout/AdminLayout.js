@@ -73,7 +73,10 @@ const AdminLayout = ({ children, title = "Dashboard", breadcrumbs = [] }) => {
     return (
       <div className="admin-layout flex h-screen flex-col bg-gray-50" {...atributosDiseno(true)}>
         <BarraSuperior breadcrumbs={breadcrumbs} />
-        <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50">
+        {/* `relative`: lo posicionado sin contenedor propio (los textos `sr-only`)
+            se ubica aquí y no en la página, que si no crece y Safari la desplaza
+            entera, dejando un hueco bajo el contenido. */}
+        <main className="relative flex-1 overflow-x-hidden overflow-y-auto bg-gray-50">
           <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">{children}</div>
         </main>
       </div>
