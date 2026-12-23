@@ -69,6 +69,54 @@ select option {
   --color-sidebar-muted: var(--sidebar-muted);
   --color-sidebar-active: var(--sidebar-active);
   --color-sidebar-border: var(--sidebar-border);
+
+  /*
+   * Colores base: entrada = emerald, salida = rose, genérico = slate (acciones que
+   * no son de un tipo de movimiento, p. ej. el botón «Registrar» que abre el menú).
+   * Úsalos por su nombre (bg-entrada, text-salida, bg-generico, hover:bg-entrada-hover…),
+   * nunca con emerald-/rose-/slate-/green-/red- sueltos, para que cada sección y
+   * botón tome el mismo color y cambiarlo sea tocar solo estas líneas. Solo son
+   * utilidades: no pintan nada hasta que un componente las usa.
+   *   DEFAULT  fondo de botones (entrada/salida en 700: el texto blanco pasa 4.5:1; el 600 no)
+   *   hover    fondo al apuntar
+   *   suave    fondos claros grandes (recuadros, filas resaltadas)
+   *   medio    fondos claros chicos que deben distinguirse a la primera (iconos +/−, chips)
+   *   texto    cifras y texto de color sobre blanco
+   *   claro    cifras y texto de color sobre fondo oscuro (p. ej. la tarjeta del mes en
+   *            bg-generico): el 700 ahí no se lee, el 300 pasa de 7:1
+   * Slate no lo remapea el diseño nuevo (gris sí pasa a piedra): conserva su tono.
+   */
+  --color-generico: var(--color-slate-800);
+  --color-generico-hover: var(--color-slate-900);
+  --color-generico-suave: var(--color-slate-100);
+  --color-generico-texto: var(--color-slate-700);
+  --color-entrada: var(--color-emerald-700);
+  --color-entrada-hover: var(--color-emerald-800);
+  --color-entrada-suave: var(--color-emerald-50);
+  --color-entrada-medio: var(--color-emerald-100);
+  --color-entrada-texto: var(--color-emerald-800);
+  --color-entrada-claro: var(--color-emerald-300);
+  --color-salida: var(--color-rose-700);
+  --color-salida-hover: var(--color-rose-800);
+  --color-salida-suave: var(--color-rose-50);
+  --color-salida-medio: var(--color-rose-100);
+  --color-salida-texto: var(--color-rose-800);
+  --color-salida-claro: var(--color-rose-300);
+  /* «Ambos»: Generales que mezclan entradas y salidas (p. ej. «Saldo de cuentas»).
+     Color distintivo para resaltar esas secciones: fuchsia. */
+  --color-ambos: var(--color-fuchsia-700);
+  --color-ambos-hover: var(--color-fuchsia-800);
+  --color-ambos-suave: var(--color-fuchsia-50);
+  --color-ambos-medio: var(--color-fuchsia-100);
+  --color-ambos-texto: var(--color-fuchsia-800);
+  --color-ambos-claro: var(--color-fuchsia-300);
+  /* «Recurrente»: movimientos que generó un gasto o una entrada recurrente. Indigo,
+     para que no se confunda con el rose de las salidas. */
+  --color-recurrente: var(--color-indigo-700);
+  --color-recurrente-suave: var(--color-indigo-50);
+  --color-recurrente-medio: var(--color-indigo-100);
+  --color-recurrente-texto: var(--color-indigo-800);
+
   --font-sans: system-ui, -apple-system, sans-serif;
   --font-display: var(--font-sa-display), "Iowan Old Style", Georgia, serif;
   --font-grotesk: var(--font-sa-sans), system-ui, -apple-system, sans-serif;

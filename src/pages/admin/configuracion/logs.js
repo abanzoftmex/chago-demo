@@ -422,6 +422,8 @@ const LogsPage = () => {
         return "Descripción";
       case "subconcept":
         return "Subconcepto";
+      case "tenant":
+        return "Negocio";
       default:
         return entityType || "Desconocido";
     }

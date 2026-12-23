@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import AdminLayout from "../../components/layout/AdminLayout";
 import { useDisenoNuevo } from "../../lib/hooks/useDisenoNuevo";
 import EncabezadoPagina from "../../components/layout/disenoNuevo/EncabezadoPagina";
+import TarjetaNegocio from "../../components/configuracion/disenoNuevo/TarjetaNegocio";
 import ProtectedRoute from "../../components/auth/ProtectedRoute";
 import { useAuth } from "../../context/AuthContextMultiTenant";
 import { useToast } from "../../components/ui/Toast";
@@ -288,6 +289,13 @@ const MiPerfil = () => {
                   </div>
                 </div>
               </div>
+
+              {/* Diseño nuevo: el nombre del negocio (lo cambia solo el administrador) */}
+              {disenoNuevo && (
+                <div className="mt-6">
+                  <TarjetaNegocio />
+                </div>
+              )}
             </div>
 
             {/* Security Settings */}

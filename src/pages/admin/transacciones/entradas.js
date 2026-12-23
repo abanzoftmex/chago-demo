@@ -77,6 +77,9 @@ const Ingresos = () => {
   const [paymentsMap, setPaymentsMap] = useState({});
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  // Diseño nuevo: los contadores de estado filtran la tabla ("todos" = sin filtro).
+  // Apagado nunca cambia, así que la lista es la de siempre.
+  const [filtroEstado, setFiltroEstado] = useState("todos");
   const [currentDate, setCurrentDate] = useState(new Date());
   const [showImportModal, setShowImportModal] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -661,12 +664,14 @@ const Ingresos = () => {
 
   const sortedTransactions = useMemo(
     () =>
-      [...filteredTransactions].sort(
-        (a, b) =>
-          (STATUS_SORT_ORDER[a.status] ?? 99) -
-          (STATUS_SORT_ORDER[b.status] ?? 99)
-      ),
-    [filteredTransactions]
+      filteredTransactions
+        .filter((t) => filtroEstado === "todos" || t.status === filtroEstado)
+        .sort(
+          (a, b) =>
+            (STATUS_SORT_ORDER[a.status] ?? 99) -
+            (STATUS_SORT_ORDER[b.status] ?? 99)
+        ),
+    [filteredTransactions, filtroEstado]
   );
 
   const statusCounts = useMemo(() => {
@@ -871,13 +876,24 @@ const Ingresos = () => {
                         Entradas Recientes
                       </h3>
                       <p className="text-sm text-gray-600">
-                        {sortedTransactions.length} entradas registradas
+                        {filteredTransactions.length} entradas registradas
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
                     {disenoNuevo ? (
-                      <ContadoresEstado pendiente={statusCounts.pendiente} parcial={statusCounts.parcial} pagado={statusCounts.pagado} masculino />
+                      <ContadoresEstado
+                        pendiente={statusCounts.pendiente}
+                        parcial={statusCounts.parcial}
+                        pagado={statusCounts.pagado}
+                        masculino
+                        total={filteredTransactions.length}
+                        seleccion={filtroEstado}
+                        onSeleccionar={(estado) => {
+                          setFiltroEstado(estado);
+                          setCurrentPage(1);
+                        }}
+                      />
                     ) : (
                     <div className="flex items-center space-x-2">
                       <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
@@ -971,6 +987,24 @@ const Ingresos = () => {
                       </button>
                     </div>
                   </div>
+                </div>
+              ) : disenoNuevo && sortedTransactions.length === 0 ? (
+                // Diseño nuevo: el filtro de estado o la búsqueda no dejaron nada.
+                <div className="px-6 py-12 text-center">
+                  <p className="text-[15px] font-semibold text-gray-900">No hay entradas con este filtro</p>
+                  <p className="mt-1 text-sm text-gray-600">Prueba con otro estado o con otra búsqueda.</p>
+                  {filtroEstado !== "todos" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFiltroEstado("todos");
+                        setCurrentPage(1);
+                      }}
+                      className="mt-4 inline-flex min-h-10 items-center rounded-xl border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-900 hover:bg-gray-100"
+                    >
+                      Ver todas
+                    </button>
+                  )}
                 </div>
               ) : (
                 <>

@@ -56,3 +56,18 @@ export function vistaPreviaLocal({ produccion, query, almacen }) {
 
 /** Atributos para el contenedor del layout. Apagado: ninguno. */
 export const atributosDiseno = (activo) => (activo ? { "data-diseno": "nuevo" } : {});
+
+/**
+ * Colores de las gráficas del diseño nuevo, como «R, G, B» (las gráficas arman el
+ * rgba). Chart.js pinta en <canvas>, que no lee los tokens CSS de globals.css; por
+ * eso se repiten aquí. Si cambia un color base allá, cámbialo también aquí.
+ *   entrada  = emerald-600 (#059669)
+ *   salida   = rose-600    (#e11d48)
+ *   generico = slate-500   (#64748b)
+ * Se usa el 600 (y no el 700 de los botones): en barras y líneas finas se distingue mejor.
+ */
+export const COLORES_GRAFICAS = {
+  entrada: "5, 150, 105",
+  salida: "225, 29, 72",
+  generico: "100, 116, 139",
+};

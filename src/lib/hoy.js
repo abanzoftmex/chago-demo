@@ -81,7 +81,7 @@ export function fraseDelDia({ vencidos, hoy, semana }) {
 }
 
 /** Lo último registrado (por fecha de captura, no por fecha del movimiento). */
-export function ultimosRegistros(transacciones, n = 5) {
+export function ultimosRegistros(transacciones, n = 6) {
   return [...(transacciones || [])]
     .map((t) => ({ t, creado: toFecha(t.createdAt) || toFecha(t.date) }))
     .filter((x) => x.creado)
@@ -89,28 +89,63 @@ export function ultimosRegistros(transacciones, n = 5) {
     .slice(0, n);
 }
 
-/** Salidas del periodo agrupadas por General, de mayor a menor. */
-export function dondeSeVaMas(transaccionesDelPeriodo, generals, n = 3) {
-  const porGeneral = new Map();
+/**
+ * Lo último que se pagó: un renglón por PAGO (dos pagos del mismo movimiento son
+ * dos renglones), por fecha de captura del pago y, si falta, por su fecha.
+ * Recibe los pagos sintéticos de `expandPaymentsToSyntheticTx` (reportService),
+ * que ya excluyen los anulados y los huérfanos y traen los datos del movimiento.
+ * `resta` es lo que falta HOY en el movimiento, no lo que faltaba tras ese pago.
+ */
+export function ultimosPagos(pagos, n = 6) {
+  return [...(pagos || [])]
+    .map((p) => ({
+      p,
+      creado: toFecha(p.createdAt) || toFecha(p.date),
+      pagado: Number(p.amount) || 0,
+      total: Number(p.parentAmount) || 0,
+      resta: Math.max(0, Number(p.parentBalance) || 0),
+    }))
+    .filter((x) => x.creado)
+    .sort((a, b) => b.creado - a.creado)
+    .slice(0, n);
+}
+
+/**
+ * Movimientos del periodo de un tipo (salidas por omisión; `{ tipo: "entrada" }`
+ * para entradas) agrupados por Concepto, de mayor a menor (los `n` primeros),
+ * cada uno con el nombre de su General. `conceptos` dice cuántos hubo en total.
+ */
+export function dondeSeVaMas(transaccionesDelPeriodo, { concepts, generals } = {}, n = 5, { tipo = "salida" } = {}) {
+  const nombreDe = (lista, id) => (id ? (lista || []).find((x) => x.id === id)?.name : null);
+  const porConcepto = new Map();
   let total = 0;
   for (const t of transaccionesDelPeriodo || []) {
-    if (t.type !== "salida") continue;
+    if (t.type !== tipo) continue;
     const monto = Number(t.amount) || 0;
     total += monto;
-    const id = t.generalId || "sin-general";
-    porGeneral.set(id, (porGeneral.get(id) || 0) + monto);
+    // Gastos iniciales pueden traer solo el nombre del concepto, sin id.
+    const id = t.conceptId || (t.conceptName ? `nombre:${t.conceptName}` : "sin-concepto");
+    const grupo = porConcepto.get(id) || { monto: 0, t };
+    grupo.monto += monto;
+    porConcepto.set(id, grupo);
   }
-  const lista = [...porGeneral.entries()]
-    .map(([id, monto]) => ({
-      id,
-      nombre: (generals || []).find((g) => g.id === id)?.name || "Sin general",
-      monto,
-      porcentaje: total > 0 ? Math.round((monto / total) * 100) : 0,
-    }))
+  const lista = [...porConcepto.entries()]
+    .map(([id, { monto, t }]) => {
+      const concepto = (concepts || []).find((c) => c.id === t.conceptId);
+      return {
+        id,
+        nombre: concepto?.name || t.conceptName || "Sin concepto",
+        // El General del concepto (un concepto pertenece a un solo General).
+        general: nombreDe(generals, concepto?.generalId || t.generalId) || "",
+        monto,
+        porcentaje: total > 0 ? Math.round((monto / total) * 100) : 0,
+      };
+    })
     .sort((a, b) => b.monto - a.monto);
   const mayor = lista[0]?.monto || 0;
   return {
     total,
+    conceptos: lista.length,
     items: lista.slice(0, n).map((x) => ({ ...x, ancho: mayor > 0 ? (x.monto / mayor) * 100 : 0 })),
   };
 }

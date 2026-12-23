@@ -26,6 +26,7 @@ import WeeklyBreakdownEntradas from "../../components/reports/WeeklyBreakdownEnt
 import WeeklyBreakdownSalidas from "../../components/reports/WeeklyBreakdownSalidas";
 import { formatCurrency, formatCurrencyWithBadge, calculateTreeComparison } from "../../lib/utils/reportUtils";
 import { useDisenoNuevo } from "../../lib/hooks/useDisenoNuevo";
+import { COLORES_GRAFICAS } from "../../lib/diseno";
 import DashboardHoy from "../../components/dashboard/disenoNuevo/DashboardHoy";
 
 // Red de seguridad: si una consulta a Firestore se cuelga (típico en Safari con
@@ -135,6 +136,8 @@ const Dashboard = () => {
   const [statsPagados, setStatsPagados] = useState(null);
   const [paymentsInRange, setPaymentsInRange] = useState([]);
   const [paymentsAllSynthetic, setPaymentsAllSynthetic] = useState([]);
+  // Hoy («Lo último que se pagó»): distingue «aún no llegan los pagos» de «no hay pagos».
+  const [pagosListos, setPagosListos] = useState(false);
   const [generals, setGenerals] = useState([]);
   const [concepts, setConcepts] = useState([]);
   const [subconcepts, setSubconcepts] = useState([]);
@@ -393,10 +396,12 @@ const Dashboard = () => {
         );
         if (cancelled) return;
         setPaymentsAllSynthetic(syntheticAll);
+        setPagosListos(true);
         setPaymentsInRange(syntheticInRange);
         setStatsPagados(statsPagadosData);
       } catch (e) {
         console.error("Error building payments dataset:", e);
+        if (!cancelled) setPagosListos(true);
       }
     })();
     return () => {
@@ -515,6 +520,8 @@ const Dashboard = () => {
           nombreMes={currentMonthName}
           onCambiarMes={handleDateChange}
           transaccionesTodas={allTransactionsReport}
+          pagosTodos={paymentsAllSynthetic}
+          pagosCargando={soloPagados && !pagosListos && allTransactionsReport.length > 0}
           transaccionesDelMes={activeTx}
           catalogos={{ generals, concepts, subconcepts, providers }}
           cargando={loading}
@@ -554,9 +561,17 @@ const Dashboard = () => {
                 </>
               )}
               {Object.keys(dailyChartData).length > 0 && (
-                <DailyTransactionsChart data={dailyChartData} monthName={currentMonthName} currentDate={currentDate} />
+                <DailyTransactionsChart
+                  data={dailyChartData}
+                  monthName={currentMonthName}
+                  currentDate={currentDate}
+                  colores={COLORES_GRAFICAS}
+                  montosPagados={soloPagados}
+                />
               )}
-              {monthlyTrendsDisplay.length > 0 && <MonthlyTrendsChart data={monthlyTrendsDisplay} />}
+              {monthlyTrendsDisplay.length > 0 && (
+                <MonthlyTrendsChart data={monthlyTrendsDisplay} colores={COLORES_GRAFICAS} montosPagados={soloPagados} />
+              )}
             </>
           }
         />

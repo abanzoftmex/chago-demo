@@ -37,14 +37,57 @@ export default function EstadoPago({ status, total, pagado, restante, formatCurr
 }
 
 
-/** Resumen de estados arriba de la tabla, con los mismos puntos que cada fila. */
-export function ContadoresEstado({ pendiente = 0, parcial = 0, pagado = 0, masculino = false }) {
+/**
+ * Resumen de estados arriba de la tabla, con los mismos puntos que cada fila.
+ *
+ * Con `onSeleccionar` cada contador es un botón que filtra la tabla, y se agrega
+ * «Todos» (`total`: todo lo que pasa la búsqueda, incluidas las anuladas, que no
+ * caen en ningún estado). `seleccion`: "todos" | "pendiente" | "parcial" | "pagado".
+ * Los conteos no cambian al filtrar: son de la lista completa, para saber a dónde ir.
+ */
+export function ContadoresEstado({
+  pendiente = 0,
+  parcial = 0,
+  pagado = 0,
+  masculino = false,
+  total,
+  seleccion = "todos",
+  onSeleccionar,
+}) {
   const cuentas = { pendiente, parcial, pagado };
   const CONTADORES = [
     ["pendiente", "pendiente", "pendientes"],
     ["parcial", "parcial", "parciales"],
     ["pagado", masculino ? "pagado" : "pagada", masculino ? "pagados" : "pagadas"],
   ];
+
+  if (onSeleccionar) {
+    const boton = (activo) =>
+      `inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-generico focus-visible:ring-offset-1 ${
+        activo
+          ? "border-transparent bg-generico text-white"
+          : "border-gray-200 bg-white text-gray-700 hover:bg-gray-100 hover:text-gray-900"
+      }`;
+    return (
+      <div role="group" aria-label="Filtrar por estado" className="flex flex-wrap items-center gap-2">
+        <button type="button" aria-pressed={seleccion === "todos"} onClick={() => onSeleccionar("todos")} className={boton(seleccion === "todos")}>
+          <span className="font-semibold tabular-nums">{total ?? pendiente + parcial + pagado}</span>
+          {masculino ? "todos" : "todas"}
+        </button>
+        {CONTADORES.map(([clave, singular, plural]) => {
+          const activo = seleccion === clave;
+          return (
+            <button key={clave} type="button" aria-pressed={activo} onClick={() => onSeleccionar(clave)} className={boton(activo)}>
+              <span className={`size-2 rounded-full ${ESTADOS[clave].punto}`} aria-hidden="true" />
+              <span className="font-semibold tabular-nums">{cuentas[clave]}</span>
+              {cuentas[clave] === 1 ? singular : plural}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
   return (
     <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-gray-700" aria-label="Resumen por estado">
       {CONTADORES.map(([clave, singular, plural]) => (

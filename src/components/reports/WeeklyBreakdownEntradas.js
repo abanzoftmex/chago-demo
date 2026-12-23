@@ -216,7 +216,7 @@ const WeeklyBreakdownEntradas = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setSelectedWeekDetail(null)} />
           <div className="relative bg-white rounded-xl shadow-2xl max-w-7xl w-full max-h-[90vh] overflow-hidden">
-            <div className="bg-gradient-to-r from-green-500 to-green-600 px-6 py-4 rounded-t-xl">
+            <div data-ui="encabezado-modal" data-tipo="entrada" className="bg-gradient-to-r from-green-500 to-green-600 px-6 py-4 rounded-t-xl">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-lg font-bold text-white">

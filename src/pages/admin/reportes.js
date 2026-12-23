@@ -1223,7 +1223,7 @@ const Reportes = () => {
         })()}
 
         {activeStats && (
-          <div className="space-y-6">
+          <div data-ui="colores-base" className="space-y-6">
 
             {/* Tree Comparison Section - Comparativo por Árbol (Entrada vs Salida) */}
             <TreeComparisonSection
@@ -1645,7 +1645,7 @@ const Reportes = () => {
 
         {/* Leyenda para porcentajes cuando se incluyen ingresos */}
         {showIncomeInBreakdown && (
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <div data-ui="colores-base" className="bg-blue-50 border border-blue-200 rounded-lg p-4">
             <div className="flex items-start space-x-3">
               <div className="flex-shrink-0">
                 <svg className="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
@@ -1676,7 +1676,7 @@ const Reportes = () => {
           Object.entries(activeStats.generalBreakdown).some(([general, data]) => 
             getFilteredTransactionType() === 'entrada' ? (data.entradas > 0 || data.pendingEntradas > 0) : (data.salidas > 0 || data.pendingSalidas > 0)
           ) && (
-            <div className="bg-background rounded-lg border border-border p-6">
+            <div data-ui="colores-base" className="bg-background rounded-lg border border-border p-6">
               <div className="flex justify-between items-center mb-4">
                 <h3 className="text-lg font-semibold text-foreground">
                   Desglose por Categoría General
@@ -1789,7 +1789,7 @@ const Reportes = () => {
           Object.entries(activeStats.conceptBreakdown).some(([concept, data]) => 
             getFilteredTransactionType() === 'entrada' ? (data.entradas > 0 || data.pendingEntradas > 0) : (data.salidas > 0 || data.pendingSalidas > 0)
           ) && (
-            <div className="bg-background rounded-lg border border-border p-6">
+            <div data-ui="colores-base" className="bg-background rounded-lg border border-border p-6">
               <div className="flex justify-between items-center mb-4">
                 <h3 className="text-lg font-semibold text-foreground">
                   Desglose por Concepto
@@ -1902,7 +1902,7 @@ const Reportes = () => {
           Object.entries(activeStats.subconceptBreakdown).some(([subconcept, data]) => 
             getFilteredTransactionType() === 'entrada' ? (data.entradas > 0 || data.pendingEntradas > 0) : (data.salidas > 0 || data.pendingSalidas > 0)
           ) && (
-            <div className="bg-background rounded-lg border border-border p-6">
+            <div data-ui="colores-base" className="bg-background rounded-lg border border-border p-6">
               <div className="flex justify-between items-center mb-4">
                 <h3 className="text-lg font-semibold text-foreground">
                   Desglose por Subconcepto
@@ -2067,13 +2067,15 @@ const Reportes = () => {
           };
 
           return (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div data-ui="colores-base" className="fixed inset-0 z-50 flex items-center justify-center p-4">
               <div
                 className="absolute inset-0 bg-black/50 backdrop-blur-sm"
                 onClick={() => setSelectedBreakdownDetail(null)}
               />
               <div className="relative bg-white rounded-xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-hidden">
                 <div
+                  data-ui="encabezado-modal"
+                  data-tipo={isEntrada ? "entrada" : "salida"}
                   className={`px-6 py-4 rounded-t-xl bg-gradient-to-r ${
                     isEntrada
                       ? "from-green-600 to-emerald-700"
@@ -2297,7 +2299,7 @@ const Reportes = () => {
 
         {/* Provider Breakdown (entradas o salidas según el tipo filtrado) */}
         {activeStats && getFilteredTransactionType() && Object.keys(activeStats.providerBreakdown).length > 0 && (
-          <div className="bg-background rounded-lg border border-border p-6">
+          <div data-ui="colores-base" className="bg-background rounded-lg border border-border p-6">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-semibold text-foreground">
                 Desglose por Proveedor
@@ -2460,10 +2462,10 @@ const Reportes = () => {
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowPaymentStatusInfo(false)} />
           <div className="relative bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden">
             {/* Header */}
-            <div className="bg-gradient-to-r from-blue-500 to-blue-600 px-6 py-4">
+            <div data-ui="encabezado-modal" data-tipo="generico" className="bg-gradient-to-r from-blue-500 to-blue-600 px-6 py-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
-                  <div className="p-2 bg-white/20 rounded-lg">
+                  <div data-ui="icono-encabezado" className="p-2 bg-white/20 rounded-lg">
                     <QuestionMarkCircleIcon className="h-6 w-6 text-white" />
                   </div>
                   <div>

@@ -68,6 +68,7 @@ export function expandPaymentsToSyntheticTx(payments, transactionsById) {
       id: p.id,
       transactionId: p.transactionId,
       date: p.date, // FECHA DEL PAGO -> dirige todo el bucketing
+      createdAt: p.createdAt, // cuándo se capturó el pago (Hoy: «Lo último que se pagó»)
       amount,
       type: tx.type,
       generalId: tx.generalId,

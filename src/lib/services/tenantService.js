@@ -103,6 +103,19 @@ export const getTenantInfo = async (tenantId) => {
 };
 
 /**
+ * Cambia el nombre del negocio. Solo escribe `nombreEmpresa` y `updatedAt`; las
+ * reglas de Firestore solo lo permiten al rol `admin` del negocio. El nombre debe
+ * llegar ya validado (lib/nombreNegocio.js).
+ */
+export const renameTenant = async (tenantId, nombreEmpresa) => {
+  if (!tenantId) throw new Error("TenantId requerido");
+  await updateDoc(doc(db, "tenants", tenantId), {
+    nombreEmpresa,
+    updatedAt: serverTimestamp(),
+  });
+};
+
+/**
  * Obtiene el rol del usuario en el tenant
  * @param {string} tenantId - ID del tenant
  * @param {string} userId - UID del usuario

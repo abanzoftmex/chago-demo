@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { EyeIcon, XMarkIcon, ArrowUpIcon, ArrowDownIcon } from "@heroicons/react/24/outline";
+import { CalendarDays } from "lucide-react";
 import {
   buildProviderNameMap,
   getTransactionProviderLabel,
@@ -280,7 +281,7 @@ const TreeComparisonSection = ({
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setSelectedTreeTransactions(null)} />
             <div className="relative bg-white rounded-xl shadow-2xl max-w-7xl w-full max-h-[90vh] overflow-hidden">
-              <div className="bg-gradient-to-r from-purple-600 to-purple-800 px-6 py-4 rounded-t-xl">
+              <div data-ui="encabezado-modal" data-tipo="ambos" className="bg-gradient-to-r from-purple-600 to-purple-800 px-6 py-4 rounded-t-xl">
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="text-lg font-bold text-white">
@@ -289,7 +290,10 @@ const TreeComparisonSection = ({
                     <p className="text-purple-100 text-sm mt-0.5">
                       {selectedTreeTransactions.weekInfo && (
                         <span className="mr-3">
-                          📅 {selectedTreeTransactions.weekInfo.startDate} - {selectedTreeTransactions.weekInfo.endDate}
+                          {/* Diseño nuevo: icono de la librería (lucide) en lugar del emoji; apagado, el emoji de siempre */}
+                          <span data-ui="oculto-nuevo">📅 </span>
+                          <CalendarDays data-ui="solo-nuevo" className="mr-1 hidden size-4 align-[-3px]" aria-hidden="true" />
+                          {selectedTreeTransactions.weekInfo.startDate} - {selectedTreeTransactions.weekInfo.endDate}
                         </span>
                       )}
                       {selectedTreeTransactions.generalName} / <strong>{selectedTreeTransactions.conceptName}</strong>
@@ -318,9 +322,12 @@ const TreeComparisonSection = ({
                       {formatCurrency(selectedTreeTransactions.salidas)}
                     </div>
                   </div>
-                  <div className={`border-2 rounded-lg p-3 ${
-                    selectedTreeTransactions.balance >= 0 
-                      ? 'bg-blue-50 border-blue-300' 
+                  <div
+                    data-ui="caja-saldo"
+                    data-signo={selectedTreeTransactions.balance >= 0 ? 'favor' : 'contra'}
+                    className={`border-2 rounded-lg p-3 ${
+                    selectedTreeTransactions.balance >= 0
+                      ? 'bg-blue-50 border-blue-300'
                       : 'bg-orange-50 border-orange-300'
                   }`}>
                     <div className={`text-xs font-medium mb-1 ${
