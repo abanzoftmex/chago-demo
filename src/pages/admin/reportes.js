@@ -1218,6 +1218,7 @@ const Reportes = () => {
               summary={summary}
               currentMonthName={currentMonthName}
               montosPagados={soloPagados}
+              soloTipo={disenoNuevo ? filteredType : null}
             />
           );
         })()}
