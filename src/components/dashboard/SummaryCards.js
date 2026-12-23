@@ -5,7 +5,11 @@ import {
   DocumentTextIcon 
 } from '@heroicons/react/24/outline';
 
-const SummaryCards = ({ summary, currentMonthName, montosPagados = false }) => {
+// soloTipo ("entrada" | "salida"): el reporte está filtrado a un solo tipo. Se
+// ocultan la tarjeta del otro tipo (vendría en ceros) y el saldo (sería igual al
+// total del tipo), y el total deja de partirse en entradas / salidas.
+// Sin soloTipo todo queda como siempre.
+const SummaryCards = ({ summary, currentMonthName, montosPagados = false, soloTipo = null }) => {
   // El label puede ser un mes ("Septiembre de 2026") o un rango personalizado
   // ("1 sept 2026 – 15 sept 2026"). Se detecta por el separador "–".
   const isRange = currentMonthName ? currentMonthName.includes('–') : false;
@@ -27,7 +31,7 @@ const SummaryCards = ({ summary, currentMonthName, montosPagados = false }) => {
     : `Salidas del ${periodWord} (${periodLabel})`;
 
   const cards = [
-    {
+    soloTipo !== 'salida' && {
       title: entradasTitle,
       bgcolorcard: 'bg-green-50',
       value: summary.entradas,
@@ -38,7 +42,7 @@ const SummaryCards = ({ summary, currentMonthName, montosPagados = false }) => {
       pendingLabel: 'Por pagar',
       pendingValue: summary.entradasPorPagar,
     },
-    {
+    soloTipo !== 'entrada' && {
       title: salidasTitle,
       bgcolorcard: 'bg-red-50',
       value: summary.salidas,
@@ -51,7 +55,7 @@ const SummaryCards = ({ summary, currentMonthName, montosPagados = false }) => {
     },
     // Tarjeta de saldo: en "Todos" es el Saldo General (entradas − salidas); en
     // "Pagos reales" es el saldo entre lo recibido y lo realizado (recibido − realizado).
-    {
+    !soloTipo && {
       title: montosPagados ? 'Saldo de Pagos' : 'Saldo General',
       value: summary.balance,
       icon: ScaleIcon,
@@ -65,7 +69,10 @@ const SummaryCards = ({ summary, currentMonthName, montosPagados = false }) => {
       color: 'text-gray-600',
       bgColor: 'bg-gray-100',
       isCount: true,
-      showSplit: true,
+      showSplit: !soloTipo,
+      nota: soloTipo
+        ? `Solo ${soloTipo === 'entrada' ? 'entradas' : 'salidas'} (filtro activo)`
+        : null,
       entradasCount: summary.entradasCount,
       salidasCount: summary.salidasCount
     }
@@ -79,7 +86,7 @@ const SummaryCards = ({ summary, currentMonthName, montosPagados = false }) => {
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-6">
+    <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 ${soloTipo ? '' : 'lg:grid-cols-2 xl:grid-cols-4'}`}>
       {cards.map((card, index) => {
         const Icon = card.icon;
         
@@ -111,6 +118,8 @@ const SummaryCards = ({ summary, currentMonthName, montosPagados = false }) => {
                       <span className="font-medium text-red-600"> <strong>{card.salidasCount}</strong></span>
                     </div>
                   </div>
+                ) : card.nota ? (
+                  <p className="text-sm text-muted-foreground mt-1">{card.nota}</p>
                 ) : card.count !== undefined && (
                   <p className="text-sm text-muted-foreground mt-1">
                     <strong>{card.count}</strong> {montosPagados ? 'pago(s)' : 'transaccion(es)'}

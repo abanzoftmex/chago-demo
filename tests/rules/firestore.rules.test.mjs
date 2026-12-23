@@ -239,6 +239,11 @@ await testEnv.withSecurityRulesDisabled(async (ctx) => {
 await t(G5, "con el flag ya puesto, el admin sigue editando otros campos", () => assertSucceeds(updateDoc(doc(asAdmin, "tenants", T), { name: "Otra vez" })));
 await t(G5, "y NO puede apagarlo él mismo", () => assertFails(updateDoc(doc(asAdmin, "tenants", T), { "experimentos.disenoNuevo": false })));
 await t(G5, "cualquier miembro lee el flag (lo usa el layout)", () => assertSucceeds(getDoc(doc(asViewer, "tenants", T))));
+// Mi perfil · nombre del negocio: lo cambia solo el rol admin (renameTenant escribe nombreEmpresa + updatedAt)
+await t(G5, "admin SÍ cambia el nombre del negocio", () => assertSucceeds(updateDoc(doc(asAdmin, "tenants", T), { nombreEmpresa: "Tortas Doña Pily", updatedAt: serverTimestamp() })));
+await t(G5, "contador NO cambia el nombre del negocio", () => assertFails(updateDoc(doc(asConta, "tenants", T), { nombreEmpresa: "Otro", updatedAt: serverTimestamp() })));
+await t(G5, "viewer NO cambia el nombre del negocio", () => assertFails(updateDoc(doc(asViewer, "tenants", T), { nombreEmpresa: "Otro", updatedAt: serverTimestamp() })));
+await t(G5, "alguien de otro negocio NO lo cambia", () => assertFails(updateDoc(doc(asOutsider, "tenants", T), { nombreEmpresa: "Otro", updatedAt: serverTimestamp() })));
 
 await testEnv.cleanup();
 

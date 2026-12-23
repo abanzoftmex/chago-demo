@@ -65,6 +65,17 @@ test('cada destino exige el mismo permiso que en el Sidebar', () => {
     }
 });
 
+test('Catálogos y Configuración van separados; General → Concepto → Subconcepto en árbol', () => {
+    const menu = menuDisenoNuevo(todos);
+    assert.deepEqual(menu.map((s) => s.id).slice(-2), ['catalogos', 'configuracion']);
+    const catalogos = menu.find((s) => s.id === 'catalogos').hijos;
+    const arbol = catalogos.filter((h) => h.nivel !== undefined);
+    assert.deepEqual(arbol.map((h) => [h.etiqueta, h.nivel]), [['Generales', 0], ['Conceptos', 1], ['Subconceptos', 2]]);
+    assert.ok(arbol.every((h) => h.grupo === arbol[0].grupo), 'el árbol va en un solo grupo, uno debajo del otro');
+    const configuracion = menu.find((s) => s.id === 'configuracion').hijos.map((h) => h.href);
+    assert.ok(configuracion.includes('/admin/usuarios') && !configuracion.some((h) => h.startsWith('/admin/catalogos/')));
+});
+
 test('Dev Tools solo en desarrollo', () => {
     assert.ok(!rutas(menuDisenoNuevo(todos)).includes('/admin/configuracion/dev-tools'));
 });
@@ -76,7 +87,9 @@ test('la sección activa sigue a la página, también en subpáginas', () => {
     assert.deepEqual(activa('/admin/transacciones/detalle/[id]'), ['movimientos']);
     assert.deepEqual(activa('/admin/transacciones/nueva-salida'), ['movimientos']);
     assert.deepEqual(activa('/admin/transacciones/recurrentes/nuevo'), ['recurrentes']);
-    assert.deepEqual(activa('/admin/configuracion/logo'), ['administrar']);
+    assert.deepEqual(activa('/admin/configuracion/logo'), ['configuracion']);
+    assert.deepEqual(activa('/admin/catalogos/conceptos'), ['catalogos']);
+    assert.deepEqual(activa('/admin/configuracion/catalogos'), ['catalogos'], 'Gestión de catálogos va con Catálogos');
     assert.deepEqual(activa('/admin/mi-perfil'), []);
     assert.equal(esRutaActiva('/admin/configuracion/logo', '/admin/configuracion'), false);
 });

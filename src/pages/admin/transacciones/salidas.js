@@ -81,6 +81,9 @@ const SolicitudesPago = () => {
   const [paymentsMap, setPaymentsMap] = useState({});
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  // Diseño nuevo: los contadores de estado filtran la tabla ("todos" = sin filtro).
+  // Apagado nunca cambia, así que la lista es la de siempre.
+  const [filtroEstado, setFiltroEstado] = useState("todos");
   const [currentDate, setCurrentDate] = useState(new Date());
   const [currentPage, setCurrentPage] = useState(1);
   const [showImportModal, setShowImportModal] = useState(false);
@@ -326,7 +329,7 @@ const SolicitudesPago = () => {
   const getInitialExpenseBadge = (transaction) => {
     if (transaction.isInitialExpense) {
       return (
-        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800 border border-purple-200">
+        <span data-ui="insignia-inicial" className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800 border border-purple-200">
           <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
           </svg>
@@ -493,12 +496,14 @@ const SolicitudesPago = () => {
 
   const sortedTransactions = useMemo(
     () =>
-      [...filteredTransactions].sort(
-        (a, b) =>
-          (STATUS_SORT_ORDER[a.status] ?? 99) -
-          (STATUS_SORT_ORDER[b.status] ?? 99)
-      ),
-    [filteredTransactions]
+      filteredTransactions
+        .filter((t) => filtroEstado === "todos" || t.status === filtroEstado)
+        .sort(
+          (a, b) =>
+            (STATUS_SORT_ORDER[a.status] ?? 99) -
+            (STATUS_SORT_ORDER[b.status] ?? 99)
+        ),
+    [filteredTransactions, filtroEstado]
   );
 
   const statusCounts = useMemo(() => {
@@ -800,6 +805,7 @@ const SolicitudesPago = () => {
                       onDateChange={handleDateChange}
                       onSuccess={notifySuccess}
                       onError={notifyError}
+                      accentColor="salida"
                                     />
               }
               descripcion={currentMonthName}
@@ -958,7 +964,17 @@ const SolicitudesPago = () => {
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
                     {disenoNuevo ? (
-                      <ContadoresEstado pendiente={statusCounts.pendiente} parcial={statusCounts.parcial} pagado={statusCounts.pagado} />
+                      <ContadoresEstado
+                        pendiente={statusCounts.pendiente}
+                        parcial={statusCounts.parcial}
+                        pagado={statusCounts.pagado}
+                        total={filteredTransactions.length}
+                        seleccion={filtroEstado}
+                        onSeleccionar={(estado) => {
+                          setFiltroEstado(estado);
+                          setCurrentPage(1);
+                        }}
+                      />
                     ) : (
                     <div className="flex items-center space-x-2">
                       <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
@@ -1053,6 +1069,24 @@ const SolicitudesPago = () => {
                     </div>
                   </div>
                 </div>
+              ) : disenoNuevo && sortedTransactions.length === 0 ? (
+                // Diseño nuevo: el filtro de estado o la búsqueda no dejaron nada.
+                <div className="px-6 py-12 text-center">
+                  <p className="text-[15px] font-semibold text-gray-900">No hay salidas con este filtro</p>
+                  <p className="mt-1 text-sm text-gray-600">Prueba con otro estado o con otra búsqueda.</p>
+                  {filtroEstado !== "todos" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFiltroEstado("todos");
+                        setCurrentPage(1);
+                      }}
+                      className="mt-4 inline-flex min-h-10 items-center rounded-xl border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-900 hover:bg-gray-100"
+                    >
+                      Ver todas
+                    </button>
+                  )}
+                </div>
               ) : (
                 <>
                   {/* Desktop Table */}
@@ -1117,7 +1151,7 @@ const SolicitudesPago = () => {
                               </td>
                               <td className="px-4 py-3 whitespace-nowrap">
                                 {transaction.isRecurring ? (
-                                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-rose-400 text-white border border-blue-200">
+                                  <span data-ui="insignia-recurrente" className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-rose-400 text-white border border-blue-200">
                                     <ArrowPathIcon className="h-4 w-4 mr-1" />
                                     Recurrente
                                   </span>
@@ -1183,7 +1217,7 @@ const SolicitudesPago = () => {
                                 Gasto
                               </span>
                               {transaction.isRecurring && (
-                                <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                <span data-ui="insignia-recurrente" className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                                   <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                                   </svg>

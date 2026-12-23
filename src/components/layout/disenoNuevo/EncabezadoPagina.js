@@ -4,20 +4,25 @@
  * Sustituye a los recuadros de color de cada página SOLO con el diseño nuevo;
  * cada página decide con useDisenoNuevo() y conserva su encabezado de siempre en
  * la otra rama. Sin color de página: el título manda y la acción principal
- * lleva el color de lo que hace (entrada = pino, salida = tinta).
+ * lleva el color de lo que hace (entrada = emerald, salida = rose, cualquier
+ * otra cosa = genérico/slate; colores base en globals.css).
  */
+
+const ESTILO_POR_TIPO = {
+  entrada: "bg-entrada text-white hover:bg-entrada-hover focus-visible:ring-entrada",
+  salida: "bg-salida text-white hover:bg-salida-hover focus-visible:ring-salida",
+  generico: "bg-generico text-white hover:bg-generico-hover focus-visible:ring-generico",
+};
 
 import { ArrowLeft } from "lucide-react";
 
-export function BotonPrincipal({ tipo = "entrada", onClick, children, ...props }) {
+export function BotonPrincipal({ tipo = "generico", onClick, children, ...props }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl px-5 text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-        tipo === "entrada"
-          ? "bg-primary text-primary-foreground hover:bg-blue-800"
-          : "bg-gray-900 text-gray-50 hover:bg-gray-800"
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl px-5 text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${
+        ESTILO_POR_TIPO[tipo] ?? ESTILO_POR_TIPO.generico
       }`}
       {...props}
     >

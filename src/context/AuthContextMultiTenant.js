@@ -23,8 +23,11 @@ import {
   getUserTenantRole,
   getTenantInfo,
   hasPermissionInTenant,
+  renameTenant,
   TENANT_ROLES,
 } from "../lib/services/tenantService";
+import { validarNombreNegocio, puedeRenombrarNegocio } from "../lib/nombreNegocio";
+import { logService } from "../lib/services/logService";
 
 import {
   registerUserWithNewTenant,
@@ -332,6 +335,52 @@ export const AuthProvider = ({ children }) => {
   };
 
   /**
+   * Cambia el nombre del negocio actual (solo el rol `admin`) y lo actualiza al
+   * momento en toda la app: barra superior, menú de negocios y Mi perfil. Deja
+   * constancia en Registros de actividad.
+   * @returns {Promise<{ ok: true, nombre: string } | { ok: false, error: string }>}
+   */
+  const renombrarNegocio = async (nombreNuevo) => {
+    if (!user || !tenantInfo?.id) return { ok: false, error: "No hay un negocio activo." };
+    if (!puedeRenombrarNegocio(userRole)) {
+      return { ok: false, error: "Solo un administrador puede cambiar el nombre del negocio." };
+    }
+    const validacion = validarNombreNegocio(nombreNuevo);
+    if (!validacion.ok) return validacion;
+    const anterior = tenantInfo.nombreEmpresa || "";
+    if (validacion.nombre === anterior) return { ok: true, nombre: anterior };
+
+    try {
+      await renameTenant(tenantInfo.id, validacion.nombre);
+    } catch (error) {
+      console.error("Error al renombrar el negocio:", error);
+      return { ok: false, error: "No se pudo guardar el nombre. Intenta de nuevo." };
+    }
+
+    const tenantId = tenantInfo.id;
+    setTenantInfo((prev) => (prev?.id === tenantId ? { ...prev, nombreEmpresa: validacion.nombre } : prev));
+    setMisNegocios((prev) =>
+      Array.isArray(prev) ? prev.map((n) => (n.id === tenantId ? { ...n, nombre: validacion.nombre } : n)) : prev
+    );
+
+    const quien = user.displayName || user.email || "Usuario desconocido";
+    // Los registros son opcionales: si fallan, el nombre ya quedó guardado.
+    logService.create({
+      action: "update",
+      entityType: "tenant",
+      entityId: tenantId,
+      entityData: { nombreEmpresa: validacion.nombre },
+      previousData: { nombreEmpresa: anterior },
+      userId: user.uid,
+      userName: quien,
+      tenantId,
+      details: `${quien} cambió el nombre del negocio de «${anterior || "sin nombre"}» a «${validacion.nombre}»`,
+    });
+
+    return { ok: true, nombre: validacion.nombre };
+  };
+
+  /**
    * Verificar permiso específico en el tenant actual
    */
   const hasCurrentTenantPermission = async (permission) => {
@@ -513,6 +562,7 @@ export const AuthProvider = ({ children }) => {
     registerUserInTenant,
     inviteUserToCurrentTenant,
     refreshTenantInfo,
+    renombrarNegocio,
     hasCurrentTenantPermission,
 
     // Funciones de permisos

@@ -12,7 +12,7 @@ const WeekDayBreakdownModal = ({ data, onClose, formatCurrency }) => {
       />
       <div className="relative bg-white rounded-xl shadow-2xl max-w-7xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="px-6 py-4 rounded-t-xl bg-gradient-to-r from-blue-500 to-blue-700 flex-shrink-0">
+        <div data-ui="encabezado-modal" data-tipo="generico" className="px-6 py-4 rounded-t-xl bg-gradient-to-r from-blue-500 to-blue-700 flex-shrink-0">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-lg font-bold text-white">

@@ -19,6 +19,7 @@ import {
   Check,
   ChevronDown,
   CircleUser,
+  FolderTree,
   LogOut,
   Menu as IconoMenu,
   Minus,
@@ -38,7 +39,8 @@ const ICONOS = {
   recurrentes: Repeat,
   reportes: ChartColumn,
   analisis: Sparkles,
-  administrar: Settings2,
+  catalogos: FolderTree,
+  configuracion: Settings2,
 };
 
 const NOMBRES_DE_ROL = {
@@ -66,12 +68,27 @@ function porGrupo(hijos) {
   return grupos;
 }
 
+/**
+ * Rama del árbol General → Concepto → Subconcepto: sangría por nivel y una línea en
+ * «L» que sale del renglón de arriba, para que se lea uno dentro del otro.
+ * Sin `nivel` (entradas sueltas) no pinta nada.
+ */
+function Rama({ nivel }) {
+  if (nivel === undefined) return null;
+  if (nivel === 0) return <span className="size-1.5 shrink-0 rounded-full bg-generico" aria-hidden="true" />;
+  return (
+    <span className="flex shrink-0 items-center" style={{ paddingLeft: `${(nivel - 1) * 14}px` }} aria-hidden="true">
+      <span className="-mt-3 ml-0.5 h-4 w-2.5 rounded-bl-sm border-b border-l border-gray-300" />
+    </span>
+  );
+}
+
 function Logo() {
   const { logoUrl, isLoading } = useLogoUrl();
-  if (isLoading) return <div className="size-9 animate-pulse rounded-xl bg-gray-100" />;
-  if (logoUrl) return <img src={logoUrl} alt="Logo" className="h-9 w-auto max-w-[96px] rounded-xl object-contain" />;
+  if (isLoading) return <div className="size-8 animate-pulse rounded-lg bg-gray-100" />;
+  if (logoUrl) return <img src={logoUrl} alt="Logo" className="h-8 w-auto max-w-[96px] rounded-lg object-contain" />;
   return (
-    <div className="flex size-9 items-center justify-center rounded-xl bg-primary text-xs font-bold tracking-wider text-primary-foreground">
+    <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-[11px] font-bold tracking-wider text-primary-foreground">
       EYS
     </div>
   );
@@ -81,7 +98,7 @@ function Pestana({ seccion, pathname }) {
   const Icono = ICONOS[seccion.icono];
   const activa = seccionActiva(pathname, seccion);
   const clase = `inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-    activa ? "bg-gray-900 text-gray-50" : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"
+    activa ? "bg-generico text-white" : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"
   }`;
 
   if (seccion.href) {
@@ -95,7 +112,7 @@ function Pestana({ seccion, pathname }) {
 
   return (
     <Menu.Root modal={false}>
-      <Menu.Trigger className={`${clase} data-[state=open]:bg-gray-100 ${activa ? "data-[state=open]:bg-gray-800" : ""}`}>
+      <Menu.Trigger className={`${clase} data-[state=open]:bg-gray-100 ${activa ? "data-[state=open]:bg-generico-hover" : ""}`}>
         <Icono className="hidden size-4 xl:block" strokeWidth={2} aria-hidden="true" />
         {seccion.etiqueta}
         <ChevronDown className="size-3.5 opacity-70" aria-hidden="true" />
@@ -113,8 +130,9 @@ function Pestana({ seccion, pathname }) {
               {grupo.items.map((hijo) => (
                 <Menu.Item key={hijo.href} asChild>
                   <Link href={hijo.href} className={estiloOpcion} aria-current={esRutaActiva(pathname, hijo.href) ? "page" : undefined}>
+                    <Rama nivel={hijo.nivel} />
                     <span className="flex-1">{hijo.etiqueta}</span>
-                    {esRutaActiva(pathname, hijo.href) && <Check className="size-4 text-blue-600" aria-hidden="true" />}
+                    {esRutaActiva(pathname, hijo.href) && <Check className="size-4 text-generico" aria-hidden="true" />}
                   </Link>
                 </Menu.Item>
               ))}
@@ -130,7 +148,7 @@ function BotonRegistrar({ acciones }) {
   if (acciones.length === 0) return null;
   return (
     <Menu.Root modal={false}>
-      <Menu.Trigger className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground outline-none transition-colors hover:bg-blue-800 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+      <Menu.Trigger className="inline-flex h-10 items-center gap-2 rounded-full bg-generico px-4 text-sm font-semibold text-white outline-none transition-colors hover:bg-generico-hover data-[state=open]:bg-generico-hover focus-visible:ring-2 focus-visible:ring-generico focus-visible:ring-offset-2">
         <Plus className="size-4" strokeWidth={2.5} aria-hidden="true" />
         Registrar
       </Menu.Trigger>
@@ -143,7 +161,7 @@ function BotonRegistrar({ acciones }) {
                 <Link href={accion.href} className={estiloOpcion}>
                   <span
                     className={`flex size-7 items-center justify-center rounded-lg ${
-                      accion.tipo === "entrada" ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"
+                      accion.tipo === "entrada" ? "bg-entrada text-white" : "bg-salida text-white"
                     }`}
                   >
                     <Icono className="size-4" strokeWidth={2.5} aria-hidden="true" />
@@ -227,7 +245,7 @@ function MenuUsuario() {
 /** Móvil y tableta: todo el menú en un panel lateral. */
 function PanelMovil({ menu, acciones, pathname }) {
   const [abierto, setAbierto] = useState(false);
-  const enlace = (href, etiqueta, nivel = 0, Icono = null) => {
+  const enlace = (href, etiqueta, nivel = 0, Icono = null, rama) => {
     const activo = esRutaActiva(pathname, href);
     return (
       <Link
@@ -236,10 +254,11 @@ function PanelMovil({ menu, acciones, pathname }) {
         onClick={() => setAbierto(false)}
         aria-current={activo ? "page" : undefined}
         className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] ${nivel ? "pl-10" : ""} ${
-          activo ? "bg-gray-900 font-semibold text-gray-50" : "text-gray-700 hover:bg-gray-100"
+          activo ? "bg-generico font-semibold text-white" : "text-gray-700 hover:bg-gray-100"
         }`}
       >
         {Icono && <Icono className="size-4 shrink-0" aria-hidden="true" />}
+        <Rama nivel={rama} />
         {etiqueta}
       </Link>
     );
@@ -274,7 +293,9 @@ function PanelMovil({ menu, acciones, pathname }) {
                   href={accion.href}
                   onClick={() => setAbierto(false)}
                   className={`flex min-h-12 items-center justify-center gap-2 rounded-2xl px-3 text-sm font-semibold ${
-                    accion.tipo === "entrada" ? "bg-primary text-primary-foreground" : "bg-gray-900 text-gray-50"
+                    accion.tipo === "entrada"
+                      ? "bg-entrada text-white hover:bg-entrada-hover"
+                      : "bg-salida text-white hover:bg-salida-hover"
                   }`}
                 >
                   {accion.tipo === "entrada" ? <Plus className="size-4" aria-hidden="true" /> : <Minus className="size-4" aria-hidden="true" />}
@@ -298,7 +319,7 @@ function PanelMovil({ menu, acciones, pathname }) {
                   {porGrupo(seccion.hijos).map((grupo, i) => (
                     <div key={grupo.nombre || i}>
                       {grupo.nombre && <div className="px-3 pb-1 pt-2 text-xs text-gray-500">{grupo.nombre}</div>}
-                      {grupo.items.map((hijo) => enlace(hijo.href, hijo.etiqueta, 1))}
+                      {grupo.items.map((hijo) => enlace(hijo.href, hijo.etiqueta, 1, null, hijo.nivel))}
                     </div>
                   ))}
                 </div>
@@ -322,9 +343,14 @@ export default function BarraSuperior({ breadcrumbs = [] }) {
     <header className="shrink-0 border-b border-gray-200 bg-gray-50">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 sm:px-6 lg:px-8">
         <PanelMovil menu={menu} acciones={acciones} pathname={router.pathname} />
-        <Link href="/admin/dashboard" className="flex shrink-0 items-center gap-2.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        {/* Logo y, debajo, el nombre del negocio (en todos los tamaños: apilado ocupa
+            poco ancho y deja lugar a las pestañas). */}
+        <Link
+          href="/admin/dashboard"
+          className="flex min-w-0 shrink-0 flex-col items-start gap-0.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           <Logo />
-          <span className="hidden max-w-[180px] truncate text-[15px] font-semibold text-gray-900 xl:inline">
+          <span className="max-w-[120px] truncate text-[11px] font-semibold leading-tight text-gray-700 xl:max-w-[160px]">
             {tenantInfo?.nombreEmpresa || "Entradas y Salidas"}
           </span>
         </Link>

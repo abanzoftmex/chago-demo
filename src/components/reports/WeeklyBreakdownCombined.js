@@ -333,6 +333,8 @@ const WeeklyBreakdownCombined = ({
           />
           <div className="relative bg-white rounded-xl shadow-2xl max-w-7xl w-full max-h-[90vh] overflow-hidden">
             <div
+              data-ui="encabezado-modal"
+              data-tipo={selectedWeekDetail.type === "entrada" ? "entrada" : "salida"}
               className={`px-6 py-4 rounded-t-xl ${
                 selectedWeekDetail.type === "entrada"
                   ? "bg-gradient-to-r from-green-500 to-green-600"

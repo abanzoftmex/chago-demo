@@ -66,7 +66,7 @@ export default function DetalleTransaccion({
   // El estado guardado manda: una transacción marcada como pagada no invita a pagarla
   // otra vez aunque sus pagos no estén registrados uno por uno (p. ej. del punto de venta).
   const pagada = transaction.status === "pagado" || metricas.remaining <= 0;
-  const verbo = entrada ? "Cobrado" : "Pagado";
+  const verbo = entrada ? "Pago recibido" : "Pago realizado";
 
   return (
     <div className="space-y-6">
@@ -111,9 +111,9 @@ export default function DetalleTransaccion({
             </p>
           </div>
           {puedeRegistrarPago && !pagada && (
-            <BotonPrincipal tipo="entrada" onClick={onRegistrarPago}>
+            <BotonPrincipal tipo={entrada ? "entrada" : "salida"} onClick={onRegistrarPago}>
               <Plus className="size-5" strokeWidth={2.25} aria-hidden="true" />
-              {entrada ? "Registrar cobro" : "Registrar pago"}
+              {entrada ? "Registrar pago recibido" : "Registrar pago realizado"}
             </BotonPrincipal>
           )}
         </div>
@@ -127,7 +127,7 @@ export default function DetalleTransaccion({
             aria-valuemin={0}
             aria-valuemax={100}
           >
-            <div className="h-full rounded-full bg-primary" style={{ width: `${metricas.progress}%` }} />
+            <div className={`h-full rounded-full ${entrada ? "bg-entrada" : "bg-salida"}`} style={{ width: `${metricas.progress}%` }} />
           </div>
           <div className="mt-3 flex flex-wrap justify-between gap-x-6 gap-y-1 text-[15px]">
             <p className="text-gray-600">

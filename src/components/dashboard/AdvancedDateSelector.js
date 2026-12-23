@@ -7,7 +7,14 @@ const AdvancedDateSelector = ({ currentDate, onDateChange, onSuccess, onError, a
   const { tenantInfo } = useAuth();
   const [showDropdown, setShowDropdown] = useState(false);
 
-  const colors = accentColor === "green"
+  // «salida» solo la usa el diseño nuevo (colores base de globals.css).
+  const colors = accentColor === "salida"
+    ? {
+        button: "bg-salida-suave hover:bg-salida-medio text-salida-texto",
+        selected: "bg-salida-medio text-salida-texto font-medium",
+        link: "text-salida-texto hover:text-salida",
+      }
+    : accentColor === "green"
     ? {
         button: "bg-green-100 hover:bg-green-200 text-green-700",
         selected: "bg-green-100 text-green-700 font-medium",
