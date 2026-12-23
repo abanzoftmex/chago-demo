@@ -383,6 +383,9 @@ const Reportes = () => {
   };
 
   const generateReport = useCallback(async () => {
+    // Sin negocio no hay reporte (ni arrastre): el efecto que llama aquí ya lo
+    // espera, pero esta guarda evita que una versión vieja corra sin tenant.
+    if (!tenantId) return;
     try {
       setLoading(true);
 
@@ -439,19 +442,19 @@ const Reportes = () => {
       // llamadas para evitar múltiples lecturas completas (período + arrastre).
       const allTransactionsCache = await transactionService.getAll(
         {},
-        tenantInfo?.id
+        tenantId
       );
 
       // Cargar transacciones filtradas por período
       const transactionsData = await reportService.getFilteredTransactions(
         filterData,
-        tenantInfo?.id,
+        tenantId,
         { allTransactionsCache }
       );
       const statsData = await reportService.generateReportStats(
         transactionsData,
         filterData,
-        tenantInfo?.id
+        tenantId
       );
 
       // Cargar TODAS las transacciones (sin filtro de fecha) para calcular arrastre
@@ -461,7 +464,7 @@ const Reportes = () => {
           startDate: null,
           endDate: null,
         },
-        tenantInfo?.id,
+        tenantId,
         { allTransactionsCache }
       );
 
@@ -485,8 +488,11 @@ const Reportes = () => {
     } finally {
       setLoading(false);
     }
+    // tenantId va en las dependencias: sin él, al refrescar la página el efecto
+    // corría la versión del primer render (tenant aún sin cargar) y el arrastre
+    // fallaba con «Tenant ID es requerido para el arrastre mensual».
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters.startDate, filters.endDate, filters.type, filters.generalId, filters.conceptId, filters.subconceptId, filters.division, providers]);
+  }, [tenantId, filters.startDate, filters.endDate, filters.type, filters.generalId, filters.conceptId, filters.subconceptId, filters.division, providers]);
 
   const loadPendingSalidasTransactions = async () => {
     try {
