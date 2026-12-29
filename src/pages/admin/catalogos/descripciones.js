@@ -4,9 +4,12 @@ import AdminLayout from "../../../components/layout/AdminLayout";
 import DescriptionModal from "../../../components/forms/DescriptionModal";
 import { descriptionService } from "../../../lib/services/descriptionService";
 import { useAuth } from '../../../context/AuthContextMultiTenant';
+import IconoPagina from "../../../components/layout/disenoNuevo/IconoPagina";
+import { useConfirmar } from "../../../components/ui/Confirmar";
 
 export default function DescripcionesPage() {
   const { user, loading: authLoading, tenantInfo } = useAuth();
+  const { confirmar, avisar } = useConfirmar();
   const router = useRouter();
   const tenantId = useMemo(() => tenantInfo?.id, [tenantInfo?.id]);
 
@@ -61,19 +64,17 @@ export default function DescripcionesPage() {
   };
 
   const handleDeleteDescription = async (description) => {
-    if (
-      !confirm(
-        `¿Estás seguro de que deseas eliminar la descripción "${description.name}"?`
-      )
-    ) {
-      return;
-    }
+    const seguro = await confirmar({
+      titulo: "Eliminar descripción",
+      mensaje: `¿Seguro que quieres eliminar la descripción «${description.name}»? Esta acción no se puede deshacer.`,
+    });
+    if (!seguro) return;
 
     try {
       await descriptionService.delete(description.id, tenantId);
       await loadData(); // Reload the list
     } catch (error) {
-      alert(`Error al eliminar la descripción: ${error.message}`);
+      avisar({ titulo: "No se pudo eliminar la descripción", mensaje: error.message });
     }
   };
 
@@ -108,7 +109,7 @@ export default function DescripcionesPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Descripciones</h1>
+            <h1 className="text-2xl font-bold text-gray-900"><IconoPagina className="mr-3" />Descripciones</h1>
             <p className="mt-1 text-sm text-gray-600">
               Gestiona las descripciones para categorizar transacciones
             </p>

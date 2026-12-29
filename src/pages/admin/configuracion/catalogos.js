@@ -29,6 +29,7 @@ import {
   DocumentTextIcon,
   XMarkIcon
 } from '@heroicons/react/24/outline';
+import { ICONOS_PAGINA } from "../../../components/layout/disenoNuevo/IconoPagina";
 
 // Clases completas (Tailwind no incluye utilidades con plantillas dinámicas tipo `bg-${color}-600`)
 const catalogCardBtnBase =
@@ -73,12 +74,16 @@ const CATALOG_UI = {
   },
 };
 
+// Diseño nuevo: «Descargar plantilla» del tamaño de las otras acciones de la
+// tarjeta (sin text-sm) y en el color genérico.
+const plantillaBtnNuevo =
+  "w-full px-4 py-2 rounded-lg bg-generico text-white hover:bg-generico-hover transition-colors flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-generico focus-visible:ring-offset-2";
+
 const CATALOG_CARD_DEFS = [
   { key: "generales", name: "Generales" },
   { key: "conceptos", name: "Conceptos" },
   { key: "subconceptos", name: "Sub-conceptos" },
   { key: "proveedores", name: "Proveedores" },
-  { key: "descripciones", name: "Descripciones" },
 ];
 
 function ImportResultsPanel({ results }) {
@@ -835,7 +840,9 @@ const CatalogosPage = () => {
               { key: 'conceptos', name: 'Conceptos', count: catalogsData.conceptos.length },
               { key: 'subconceptos', name: 'Sub-conceptos', count: catalogsData.subconceptos.length },
               { key: 'proveedores', name: 'Proveedores', count: catalogsData.proveedores.length },
-              { key: 'descripciones', name: 'Descripciones', count: catalogsData.descripciones.length },
+              // «Descripciones» ya no se muestra: es un catálogo viejo que ninguna
+              // pantalla usa (la descripción de un movimiento es texto libre) y solo
+              // confundía. Sus datos siguen en Firestore y en «Exportar todo (JSON)».
             ].map((catalog) => {
               const ui = CATALOG_UI[catalog.key];
               return (
@@ -845,7 +852,15 @@ const CatalogosPage = () => {
               >
                 <div className="flex items-center justify-between mb-4">
                   <div data-ui="icono-tarjeta" className={`p-3 rounded-lg ${ui.iconBox}`}>
-                    <DocumentTextIcon className={`h-6 w-6 ${ui.iconText}`} />
+                    {(() => {
+                      // Diseño nuevo: el icono de la página de ese catálogo (el mismo del menú).
+                      const Icono = disenoNuevo ? ICONOS_PAGINA[catalog.key] : null;
+                      return Icono ? (
+                        <Icono className="h-6 w-6" aria-hidden="true" />
+                      ) : (
+                        <DocumentTextIcon className={`h-6 w-6 ${ui.iconText}`} />
+                      );
+                    })()}
                   </div>
                   <span data-ui="insignia-neutra" className={`px-3 py-1 text-sm font-medium rounded-full ${ui.badge}`}>
                     {catalog.count} elementos
@@ -877,6 +892,15 @@ const CatalogosPage = () => {
                     Importar CSV
                   </button>
 
+                  {disenoNuevo ? (
+                    <button
+                      onClick={() => downloadIndividualTemplate(catalog.key)}
+                      className={plantillaBtnNuevo}
+                    >
+                      <ArrowDownTrayIcon className="h-4 w-4 mr-2" />
+                      Descargar plantilla
+                    </button>
+                  ) : (
                   <button
                     onClick={() => downloadIndividualTemplate(catalog.key)}
                     className={`w-full px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors text-sm flex items-center justify-center`}
@@ -884,6 +908,7 @@ const CatalogosPage = () => {
                     <ArrowDownTrayIcon className="h-3 w-3 mr-1" />
                     Plantilla
                   </button>
+                  )}
                 </div>
               </div>
               );
@@ -995,7 +1020,11 @@ const CatalogosPage = () => {
                 <div className="mb-6">
                   <button
                     onClick={() => downloadIndividualTemplate(selectedCatalogType)}
-                    className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                    className={
+                      disenoNuevo
+                        ? "flex items-center px-4 py-2 rounded-lg bg-generico text-white hover:bg-generico-hover transition-colors"
+                        : "flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                    }
                   >
                     <ArrowDownTrayIcon className="h-4 w-4 mr-2" />
                     Descargar Plantilla

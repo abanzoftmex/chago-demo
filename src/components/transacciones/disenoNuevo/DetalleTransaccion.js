@@ -71,6 +71,7 @@ export default function DetalleTransaccion({
   return (
     <div className="space-y-6">
       <EncabezadoPagina
+        tipoIcono={entrada ? "entrada" : "salida"}
         onVolver={onVolver}
         titulo={titulo}
         descripcion={ruta}

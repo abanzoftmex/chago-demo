@@ -14,6 +14,7 @@ import {
   PlusIcon,
   LockClosedIcon,
 } from '@heroicons/react/24/outline';
+import IconoPagina from "../../../components/layout/disenoNuevo/IconoPagina";
 
 // Red de seguridad: si una consulta a Firestore se cuelga (típico en Safari con
 // WebChannel), garantiza que la promesa se resuelva/rechace y no quede el spinner
@@ -164,7 +165,7 @@ export default function SubconceptosPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Subconceptos</h1>
+            <h1 className="text-2xl font-bold text-gray-900"><IconoPagina className="mr-3" />Subconceptos</h1>
             <p className="mt-1 text-sm text-gray-600">
               Gestiona los subconceptos para categorización detallada
             </p>

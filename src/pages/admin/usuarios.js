@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "../../context/AuthContextMultiTenant";
 import AdminLayout from "../../components/layout/AdminLayout";
 import ProtectedRoute from "../../components/auth/ProtectedRoute";
@@ -8,6 +8,10 @@ import UserList from "../../components/admin/UserList";
 
 import { PlusIcon, AdjustmentsHorizontalIcon } from "@heroicons/react/24/outline";
 import Toast from "../../components/ui/Toast";
+import IconoPagina from "../../components/layout/disenoNuevo/IconoPagina";
+import { useDisenoNuevo } from "../../lib/hooks/useDisenoNuevo";
+import { ESTADOS_USUARIO, ROLES_USUARIO, filtrarUsuarios } from "../../lib/filtroUsuarios";
+import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 
 const UsersPage = () => {
   const { user, userRole, tenantInfo, TENANT_ROLES, loading: authLoading, tenantLoading } = useAuth();
@@ -17,6 +21,15 @@ const UsersPage = () => {
   const [showPermissionsModal, setShowPermissionsModal] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [toast, setToast] = useState(null);
+  // Buscador (diseño nuevo): con muchos usuarios, encontrar a uno a ojo no escala.
+  const disenoNuevo = useDisenoNuevo();
+  const [busqueda, setBusqueda] = useState({ texto: "", rol: "todos", estado: "todos" });
+  const usuariosVisibles = useMemo(
+    () => (disenoNuevo ? filtrarUsuarios(users, busqueda) : users),
+    [disenoNuevo, users, busqueda]
+  );
+  const hayBusqueda = busqueda.texto.trim() !== "" || busqueda.rol !== "todos" || busqueda.estado !== "todos";
+  const cambiarBusqueda = (campo) => (e) => setBusqueda((b) => ({ ...b, [campo]: e.target.value }));
 
   console.log("🎨 RENDER - authLoading:", authLoading);
   console.log("🎨 RENDER - tenantLoading:", tenantLoading);
@@ -249,6 +262,7 @@ const UsersPage = () => {
             <div className="md:flex md:items-center md:justify-between">
               <div className="flex-1 min-w-0">
                 <h2 className="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
+                  <IconoPagina className="mr-3" />
                   Gestión de Usuarios
                 </h2>
                 <p className="mt-1 text-sm text-gray-600">
@@ -274,7 +288,74 @@ const UsersPage = () => {
               </div>
             </div>
 
-            <div className="mt-8">
+            {disenoNuevo && !loading && (
+              <div className="mt-6 bg-white p-4 rounded-lg shadow">
+                <div className="grid gap-4 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+                  <div>
+                    <label htmlFor="buscar-usuario" className="block text-sm font-medium text-gray-700 mb-1">
+                      Buscar
+                    </label>
+                    <div className="relative">
+                      <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                      <input
+                        id="buscar-usuario"
+                        type="search"
+                        value={busqueda.texto}
+                        onChange={cambiarBusqueda("texto")}
+                        placeholder="Nombre o correo..."
+                        className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-blue-500"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label htmlFor="filtro-rol" className="block text-sm font-medium text-gray-700 mb-1">
+                      Rol
+                    </label>
+                    <select
+                      id="filtro-rol"
+                      value={busqueda.rol}
+                      onChange={cambiarBusqueda("rol")}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-blue-500"
+                    >
+                      {ROLES_USUARIO.map((r) => (
+                        <option key={r.valor} value={r.valor}>{r.etiqueta}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="filtro-estado" className="block text-sm font-medium text-gray-700 mb-1">
+                      Estado
+                    </label>
+                    <select
+                      id="filtro-estado"
+                      value={busqueda.estado}
+                      onChange={cambiarBusqueda("estado")}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-blue-500"
+                    >
+                      {ESTADOS_USUARIO.map((e) => (
+                        <option key={e.valor} value={e.valor}>{e.etiqueta}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <p className="mt-3 text-sm text-gray-600" aria-live="polite">
+                  {hayBusqueda
+                    ? `${usuariosVisibles.length} de ${users.length} usuarios`
+                    : `${users.length} ${users.length === 1 ? "usuario" : "usuarios"}`}
+                  {hayBusqueda && (
+                    <button
+                      type="button"
+                      onClick={() => setBusqueda({ texto: "", rol: "todos", estado: "todos" })}
+                      className="ml-3 font-medium text-gray-700 underline-offset-2 hover:text-gray-900 hover:underline"
+                    >
+                      Quitar filtros
+                    </button>
+                  )}
+                </p>
+              </div>
+            )}
+
+            <div className={disenoNuevo ? "mt-6" : "mt-8"}>
               {loading ? (
                 <div className="text-center py-12">
                   <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
@@ -282,9 +363,14 @@ const UsersPage = () => {
                     Cargando usuarios...
                   </p>
                 </div>
+              ) : disenoNuevo && usuariosVisibles.length === 0 ? (
+                <div className="bg-white shadow rounded-lg px-6 py-12 text-center">
+                  <p className="text-base font-medium text-gray-900">Ningún usuario coincide con la búsqueda</p>
+                  <p className="mt-1 text-sm text-gray-600">Prueba con otro nombre o correo, o quita los filtros.</p>
+                </div>
               ) : (
                 <UserList
-                  users={users}
+                  users={usuariosVisibles}
                   currentUserId={user?.uid}
                   onUserUpdated={handleUserUpdated}
                   onEditUser={handleEditUser}

@@ -199,6 +199,7 @@ const EditTransaction = () => {
           <div className="mx-auto max-w-6xl space-y-6">
             <EncabezadoPagina
               titulo={entrada ? "Editar entrada" : "Editar salida"}
+              tipoIcono={entrada ? "entrada" : "salida"}
               descripcion="Corrige lo que haga falta y guarda los cambios."
               onVolver={handleCancel}
             />

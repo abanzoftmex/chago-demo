@@ -15,6 +15,7 @@ const ESTILO_POR_TIPO = {
 };
 
 import { ArrowLeft } from "lucide-react";
+import IconoPagina from "./IconoPagina";
 
 export function BotonPrincipal({ tipo = "generico", onClick, children, ...props }) {
   return (
@@ -44,7 +45,12 @@ export function BotonSecundario({ onClick, children, ...props }) {
   );
 }
 
-export default function EncabezadoPagina({ titulo, descripcion, detalle, selectorMes, acciones, onVolver }) {
+/**
+ * El icono de la página sale solo, de la ruta (lib/navegacion.js › paginaDeRuta).
+ * `icono` / `tipoIcono` lo cambian (p. ej. el detalle de una salida va en rose);
+ * `icono={false}` lo quita.
+ */
+export default function EncabezadoPagina({ titulo, descripcion, detalle, selectorMes, acciones, onVolver, icono, tipoIcono }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div className="min-w-0">
@@ -59,6 +65,7 @@ export default function EncabezadoPagina({ titulo, descripcion, detalle, selecto
           </button>
         )}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {icono !== false && <IconoPagina icono={icono || undefined} tipo={tipoIcono} className="-mr-1" />}
           <h1 className="text-3xl font-bold tracking-tight text-gray-900">{titulo}</h1>
           {selectorMes}
         </div>

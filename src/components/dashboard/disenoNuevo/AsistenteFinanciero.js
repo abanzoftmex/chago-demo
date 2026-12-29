@@ -1,21 +1,34 @@
 /**
  * Diseño nuevo · Análisis IA. Solo presentación: la conversación, la petición y
  * el envío viven en FinancialChatbotV2, que elige entre esta vista y la de siempre.
+ *
+ * En escritorio (lg) ocupa todo el ancho: las preguntas sugeridas a la izquierda y
+ * el chat a la derecha, con su propio scroll y el redactor siempre abajo. En móvil,
+ * una columna: el chat y, mientras está vacío, las sugerencias dentro de él.
+ *
+ * Color propio de la IA: degradado morado → violeta (purple-600 → violet-600) en el
+ * título, el avatar del asistente y las acciones (enviar, nueva conversación). Es
+ * la única sección con degradado: así se distingue del resto de la app.
  */
 
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ArrowUp, ChevronRight, Loader2, RotateCcw } from "lucide-react";
-import EncabezadoPagina, { BotonSecundario } from "../../layout/disenoNuevo/EncabezadoPagina";
+import { ArrowUp, ChevronRight, ReceiptText, RotateCcw, ShieldCheck, Sparkles, TrendingUp, Wallet } from "lucide-react";
+import EncabezadoPagina from "../../layout/disenoNuevo/EncabezadoPagina";
 import { barrasDe, bloquesDeTexto, conNegritas, metricasDe } from "../../../lib/asistente";
 import { formatCurrency } from "../../../lib/utils/formatters";
 
-const PREGUNTAS = [
-  "¿Cuál es mi balance actual?",
-  "¿Cuánto gasté este mes?",
-  "¿Cuáles son mis mayores gastos?",
-  "¿Qué proveedor tiene el mayor gasto?",
-  "¿Cuál es la tendencia de gastos en el último trimestre?",
-  "Análisis de gastos por división",
+const IA_FONDO = "bg-gradient-to-r from-purple-600 to-violet-600";
+const IA_FONDO_HOVER = "hover:from-purple-700 hover:to-violet-700";
+const IA_TEXTO = "bg-gradient-to-r from-purple-600 to-violet-600 bg-clip-text text-transparent";
+
+const GRUPOS = [
+  { titulo: "Panorama", Icono: Wallet, preguntas: ["¿Cuál es mi balance actual?", "¿Cuánto gasté este mes?"] },
+  {
+    titulo: "Gastos",
+    Icono: ReceiptText,
+    preguntas: ["¿Cuáles son mis mayores gastos?", "¿Qué proveedor tiene el mayor gasto?", "Análisis de gastos por división"],
+  },
+  { titulo: "Tendencias", Icono: TrendingUp, preguntas: ["¿Cuál es la tendencia de gastos en el último trimestre?"] },
 ];
 
 const MAX_BARRAS = 10;
@@ -75,7 +88,7 @@ function GraficaLinea({ datos }) {
           formatter={(v) => [formatCurrency(v), "Monto"]}
           contentStyle={{ borderRadius: 12, borderColor: "var(--color-gray-200)", fontSize: 13 }}
         />
-        <Line type="linear" dataKey="valor" stroke="var(--primary)" strokeWidth={2} dot={{ r: 4, fill: "var(--primary)" }} />
+        <Line type="linear" dataKey="valor" stroke="var(--color-violet-600)" strokeWidth={2} dot={{ r: 4, fill: "var(--color-violet-600)" }} />
       </LineChart>
     </ResponsiveContainer>
   );
@@ -121,7 +134,7 @@ function Datos({ data }) {
                   </span>
                 </div>
                 <div className="mt-1.5 h-2 rounded-full bg-gray-100" aria-hidden="true">
-                  <div className="h-full rounded-full bg-primary" style={{ width: `${b.ancho}%` }} />
+                  <div className={`h-full rounded-full ${IA_FONDO}`} style={{ width: `${b.ancho}%` }} />
                 </div>
               </li>
             ))}
@@ -171,7 +184,7 @@ function Redactor({ textareaRef, valor, onCambio, onTecla, onEnviar, cargando })
         e.preventDefault();
         onEnviar();
       }}
-      className="flex items-end gap-2 rounded-2xl border border-gray-300 bg-white p-2 pl-4 shadow-sm focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/25"
+      className="flex items-end gap-2 rounded-2xl border border-gray-300 bg-white p-2 pl-4 shadow-sm focus-within:border-violet-400 focus-within:ring-2 focus-within:ring-violet-500/20"
     >
       <label htmlFor="pregunta-asistente" className="sr-only">Tu pregunta</label>
       <textarea
@@ -180,7 +193,7 @@ function Redactor({ textareaRef, valor, onCambio, onTecla, onEnviar, cargando })
         value={valor}
         onChange={(e) => onCambio(e.target.value)}
         onKeyDown={onTecla}
-        placeholder="Pregunta por tus entradas y salidas"
+        placeholder="Pregúntale a la IA por tus entradas y salidas…"
         rows={1}
         disabled={cargando}
         className="min-h-11 flex-1 resize-none border-0 bg-transparent py-2.5 text-base text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-0"
@@ -190,11 +203,78 @@ function Redactor({ textareaRef, valor, onCambio, onTecla, onEnviar, cargando })
         type="submit"
         aria-label="Enviar pregunta"
         disabled={cargando || !valor.trim()}
-        className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
+        className={`inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-white shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-none disabled:bg-gray-200 disabled:text-gray-500 disabled:shadow-none ${IA_FONDO} ${IA_FONDO_HOVER}`}
       >
         <ArrowUp className="size-5" aria-hidden="true" />
       </button>
     </form>
+  );
+}
+
+function AvatarIA({ grande = false }) {
+  return (
+    <span
+      className={`flex shrink-0 items-center justify-center rounded-2xl text-white shadow-sm shadow-violet-500/30 ${IA_FONDO} ${
+        grande ? "size-14" : "size-9"
+      }`}
+      aria-hidden="true"
+    >
+      <Sparkles className={grande ? "size-7" : "size-[18px]"} />
+    </span>
+  );
+}
+
+/** Preguntas sugeridas, por tema. `compacta`: dentro del chat vacío, en móvil. */
+function Sugerencias({ onElegir, deshabilitado, compacta = false }) {
+  return (
+    <div className={compacta ? "space-y-4" : "space-y-5"}>
+      {GRUPOS.map(({ titulo, Icono, preguntas }) => (
+        <section key={titulo} aria-label={titulo}>
+          <h3 className="mb-1.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <Icono className="size-3.5 text-violet-600" aria-hidden="true" />
+            {titulo}
+          </h3>
+          <ul className="space-y-1.5">
+            {preguntas.map((p) => (
+              <li key={p}>
+                <button
+                  type="button"
+                  onClick={() => onElegir(p)}
+                  disabled={deshabilitado}
+                  className="group flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-left text-sm text-gray-700 transition-colors hover:border-violet-300 hover:bg-violet-50 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {p}
+                  <ChevronRight className="size-4 shrink-0 text-gray-400 group-hover:text-violet-600" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function Pensando({ etapa, segundos }) {
+  return (
+    <div className="flex items-start gap-3" role="status">
+      <AvatarIA />
+      <div className="rounded-2xl rounded-tl-md border border-violet-100 bg-violet-50/60 px-4 py-3 text-[15px] text-gray-700">
+        <span className="flex items-center gap-2.5">
+          <span className="flex gap-1" aria-hidden="true">
+            {[0, 150, 300].map((d) => (
+              <span
+                key={d}
+                className="size-1.5 animate-bounce rounded-full bg-violet-500 motion-reduce:animate-none"
+                style={{ animationDelay: `${d}ms` }}
+              />
+            ))}
+          </span>
+          {etapa || "Analizando tus movimientos…"}
+        </span>
+        {segundos >= 30 && <span className="mt-1 block text-sm text-gray-500">Puede tardar cerca de {segundos} segundos.</span>}
+      </div>
+    </div>
   );
 }
 
@@ -213,100 +293,124 @@ export default function AsistenteFinanciero({
 }) {
   const vacia = conversacion.length === 0;
   const ultimaPregunta = conversacion.findLast((m) => m.type === "user");
-  const redactor = (
-    <Redactor
-      textareaRef={textareaRef}
-      valor={pregunta}
-      onCambio={onPregunta}
-      onTecla={onTecla}
-      onEnviar={() => onEnviar()}
-      cargando={cargando}
-    />
-  );
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <EncabezadoPagina
-        titulo="Análisis IA"
-        descripcion="Respuestas a partir de los movimientos registrados en tu negocio"
+        // El icono con el degradado sale de la ruta (tipo «ia», lib/navegacion.js).
+        titulo={<span className={IA_TEXTO}>Análisis IA</span>}
+        descripcion="Pregúntale a la inteligencia artificial: responde con los movimientos registrados en tu negocio"
         acciones={
           !vacia && (
-            <BotonSecundario onClick={onNueva} disabled={cargando}>
+            <button
+              type="button"
+              onClick={onNueva}
+              disabled={cargando}
+              className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-semibold text-white shadow-sm shadow-violet-500/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${IA_FONDO} ${IA_FONDO_HOVER}`}
+            >
               <RotateCcw className="size-4" aria-hidden="true" />
               Nueva conversación
-            </BotonSecundario>
+            </button>
           )
         }
       />
 
-      {vacia ? (
-        <div className="mt-6">
-          {redactor}
-          <h2 className="mb-1 mt-8 text-sm font-semibold text-gray-900">Puedes empezar por aquí</h2>
-          <ul className="divide-y divide-gray-200">
-            {PREGUNTAS.map((p) => (
-              <li key={p}>
-                <button
-                  type="button"
-                  onClick={() => onEnviar(p)}
-                  className="group flex min-h-12 w-full items-center justify-between gap-4 rounded-lg py-3 text-left text-[15px] text-gray-700 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {p}
-                  <ChevronRight className="size-4 shrink-0 text-gray-500 group-hover:text-primary" aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : (
-        <>
-          <div className="mt-6 space-y-5" role="log" aria-label="Conversación">
-            {conversacion.map((m) => {
-              if (m.type === "user") {
-                return (
-                  <div key={m.id} ref={m === ultimaPregunta ? anclaRef : undefined} className="flex scroll-mt-4 justify-end">
-                    <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl bg-gray-900 px-4 py-2.5 text-[15px] text-gray-50">
-                      {m.content}
-                    </p>
-                  </div>
-                );
-              }
-              if (m.type === "error") {
-                return (
-                  <div key={m.id} className="rounded-2xl border border-red-200 bg-red-50 p-4 text-[15px] text-red-800">
-                    <p>No se pudo obtener la respuesta. Tus datos no cambiaron.</p>
-                    {m === conversacion.at(-1) && ultimaPregunta && (
-                      <button
-                        type="button"
-                        onClick={() => onEnviar(ultimaPregunta.content)}
-                        className="mt-2 min-h-9 font-semibold underline underline-offset-4 hover:text-red-900"
-                      >
-                        Preguntar de nuevo
-                      </button>
-                    )}
-                  </div>
-                );
-              }
-              return (
-                <article key={m.id} className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-6">
-                  <div className="space-y-2 text-[15px] leading-relaxed text-gray-700">
-                    {bloquesDeTexto(m.content).map((b, i) => <Bloque key={i} bloque={b} />)}
-                  </div>
-                  <Datos data={m.data} />
-                </article>
-              );
-            })}
-            {cargando && (
-              <p className="flex items-center gap-2.5 text-[15px] text-gray-600">
-                <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                {etapa || "Revisando tus movimientos..."}
-                {segundos >= 30 && <span>Puede tardar cerca de {segundos} segundos.</span>}
-              </p>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(17rem,22rem)_1fr]">
+        {/* Izquierda (solo escritorio): preguntas sugeridas, siempre a mano */}
+        <aside className="hidden lg:block" aria-label="Preguntas sugeridas">
+          <div className="sticky top-0 space-y-4">
+            <div className="rounded-3xl border border-gray-200 bg-white p-5">
+              <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-gray-900">
+                <Sparkles className="size-4 text-violet-600" aria-hidden="true" />
+                Prueba con estas preguntas
+              </h2>
+              <Sugerencias onElegir={onEnviar} deshabilitado={cargando} />
+            </div>
+            <p className="flex gap-2.5 rounded-2xl bg-violet-50 px-4 py-3 text-[13px] leading-relaxed text-violet-900">
+              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-violet-600" aria-hidden="true" />
+              La IA solo lee tus movimientos para responder: no cambia ningún dato.
+            </p>
+          </div>
+        </aside>
+
+        {/* Derecha: el chat. En escritorio tiene su propio scroll y el redactor queda fijo abajo. */}
+        <section
+          aria-label="Chat con la IA"
+          className="flex min-w-0 flex-col rounded-3xl border border-gray-200 bg-white lg:h-[calc(100dvh-15rem)] lg:min-h-[34rem]"
+        >
+          <div className="flex-1 px-4 py-5 sm:px-6 lg:overflow-y-auto" role="log" aria-label="Conversación">
+            {vacia ? (
+              <div className="flex h-full flex-col items-center justify-center py-6 text-center">
+                <AvatarIA grande />
+                <h2 className="mt-4 text-xl font-semibold text-gray-900">¿Qué quieres saber de tu negocio?</h2>
+                <p className="mt-1.5 max-w-md text-[15px] text-gray-600">
+                  Escribe tu pregunta como se la harías a tu contador. La IA revisa tus entradas y salidas y te responde
+                  con cifras y gráficas.
+                </p>
+                <div className="mt-6 w-full max-w-md text-left lg:hidden">
+                  <Sugerencias onElegir={onEnviar} deshabilitado={cargando} compacta />
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {conversacion.map((m) => {
+                  if (m.type === "user") {
+                    return (
+                      <div key={m.id} ref={m === ultimaPregunta ? anclaRef : undefined} className="flex scroll-mt-4 justify-end">
+                        <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-tr-md bg-gray-900 px-4 py-2.5 text-[15px] text-gray-50">
+                          {m.content}
+                        </p>
+                      </div>
+                    );
+                  }
+                  if (m.type === "error") {
+                    return (
+                      <div key={m.id} className="flex items-start gap-3">
+                        <AvatarIA />
+                        <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md border border-red-200 bg-red-50 p-4 text-[15px] text-red-800">
+                          <p>No se pudo obtener la respuesta. Tus datos no cambiaron.</p>
+                          {m === conversacion.at(-1) && ultimaPregunta && (
+                            <button
+                              type="button"
+                              onClick={() => onEnviar(ultimaPregunta.content)}
+                              className="mt-2 min-h-9 font-semibold underline underline-offset-4 hover:text-red-900"
+                            >
+                              Preguntar de nuevo
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  }
+                  return (
+                    <div key={m.id} className="flex items-start gap-3">
+                      <AvatarIA />
+                      <article className="min-w-0 flex-1 rounded-2xl rounded-tl-md border border-gray-200 bg-white p-4 sm:p-5">
+                        <p className={`mb-2 text-xs font-semibold uppercase tracking-wide ${IA_TEXTO}`}>Análisis IA</p>
+                        <div className="space-y-2 text-[15px] leading-relaxed text-gray-700">
+                          {bloquesDeTexto(m.content).map((b, i) => <Bloque key={i} bloque={b} />)}
+                        </div>
+                        <Datos data={m.data} />
+                      </article>
+                    </div>
+                  );
+                })}
+                {cargando && <Pensando etapa={etapa} segundos={segundos} />}
+              </div>
             )}
           </div>
-          <div className="sticky bottom-0 mt-6 bg-gray-50 pb-4 pt-2">{redactor}</div>
-        </>
-      )}
+          <div className="sticky bottom-0 rounded-b-3xl border-t border-gray-100 bg-white p-3 sm:p-4 lg:static">
+            <Redactor
+              textareaRef={textareaRef}
+              valor={pregunta}
+              onCambio={onPregunta}
+              onTecla={onTecla}
+              onEnviar={() => onEnviar()}
+              cargando={cargando}
+            />
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

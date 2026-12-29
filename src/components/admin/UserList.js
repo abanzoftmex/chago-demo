@@ -6,9 +6,11 @@ import {
   PencilIcon,
 } from "@heroicons/react/24/outline";
 import { aFecha } from "../../lib/fechaFirestore";
+import { useConfirmar } from "../ui/Confirmar";
 
 const UserList = ({ users, currentUserId, onUserUpdated, onEditUser }) => {
   const { user, tenantInfo, TENANT_ROLES } = useAuth();
+  const { confirmar, avisar } = useConfirmar();
   const [loading, setLoading] = useState({});
   
   // Fallback para TENANT_ROLES en caso de que no esté definido
@@ -69,29 +71,29 @@ const UserList = ({ users, currentUserId, onUserUpdated, onEditUser }) => {
         onUserUpdated();
       } else {
         const data = await response.json();
-        alert("Error: " + (data.message || "Error procesando solicitud"));
+        avisar({ titulo: "No se pudo completar la acción", mensaje: data.message || "Error procesando la solicitud." });
       }
     } catch (error) {
-      alert("Error de conexión");
+      avisar({ titulo: "Error de conexión", mensaje: "No se pudo contactar al servidor. Revisa tu conexión e inténtalo de nuevo." });
     } finally {
       setLoading((prev) => ({ ...prev, [userId]: false }));
     }
   };
 
-  const confirmAction = (userId, action, userName) => {
-    const actions = {
-      delete: "eliminar",
-      disable: "deshabilitar",
-      enable: "habilitar",
+  const confirmAction = async (userId, action, userName) => {
+    const textos = {
+      delete: { titulo: "Eliminar usuario", verbo: "eliminar", boton: "Eliminar", tono: "peligro", nota: " Esta acción no se puede deshacer." },
+      disable: { titulo: "Deshabilitar usuario", verbo: "deshabilitar", boton: "Deshabilitar", tono: "aviso", nota: " No podrá entrar hasta que lo vuelvas a habilitar." },
+      enable: { titulo: "Habilitar usuario", verbo: "habilitar", boton: "Habilitar", tono: "aviso", nota: "" },
     };
-
-    if (
-      confirm(
-        `¿Estás seguro de que quieres ${actions[action]} al usuario ${userName}?`
-      )
-    ) {
-      handleUserAction(userId, action);
-    }
+    const t = textos[action];
+    const seguro = await confirmar({
+      titulo: t.titulo,
+      mensaje: `¿Seguro que quieres ${t.verbo} a ${userName}?${t.nota}`,
+      confirmar: t.boton,
+      tono: t.tono,
+    });
+    if (seguro) handleUserAction(userId, action);
   };
 
   return (

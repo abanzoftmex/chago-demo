@@ -22,6 +22,7 @@ import {
   FolderTree,
   LogOut,
   Menu as IconoMenu,
+  Settings,
   Minus,
   Plus,
   Repeat,
@@ -31,7 +32,8 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../../context/AuthContextMultiTenant";
 import { useLogoUrl } from "../../../lib/hooks/useLogoUrl";
-import { menuDisenoNuevo, seccionActiva, esRutaActiva, accionesRegistrar, normalizarMigas } from "../../../lib/navegacion";
+import { menuDisenoNuevo, seccionActiva, esRutaActiva, accionesRegistrar, normalizarMigas, paginaDeRuta } from "../../../lib/navegacion";
+import { ICONOS_PAGINA, TONO_MENU } from "./IconoPagina";
 
 const ICONOS = {
   hoy: CalendarDays,
@@ -83,6 +85,14 @@ function Rama({ nivel }) {
   );
 }
 
+/** Icono del destino en el menú: el mismo de su página, en chico y en el color de su tipo. */
+function IconoDestino({ href, activo = false }) {
+  const pagina = paginaDeRuta(href);
+  const Icono = ICONOS_PAGINA[pagina?.icono];
+  if (!Icono) return null;
+  return <Icono className={`size-4 shrink-0 ${activo ? "text-current" : TONO_MENU[pagina.tipo]}`} aria-hidden="true" />;
+}
+
 function Logo() {
   const { logoUrl, isLoading } = useLogoUrl();
   if (isLoading) return <div className="size-8 animate-pulse rounded-lg bg-gray-100" />;
@@ -91,6 +101,57 @@ function Logo() {
     <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-[11px] font-bold tracking-wider text-primary-foreground">
       EYS
     </div>
+  );
+}
+
+/** Opciones de un submenú, por grupo (pestañas y engrane). */
+function OpcionesSubmenu({ seccion, pathname }) {
+  return porGrupo(seccion.hijos).map((grupo, i) => (
+    <Fragment key={grupo.nombre || i}>
+      {i > 0 && <Menu.Separator className="my-1.5 h-px bg-gray-100" />}
+      {grupo.nombre && (
+        <Menu.Label className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+          {grupo.nombre}
+        </Menu.Label>
+      )}
+      {grupo.items.map((hijo) => (
+        <Menu.Item key={hijo.href} asChild>
+          <Link href={hijo.href} className={estiloOpcion} aria-current={esRutaActiva(pathname, hijo.href) ? "page" : undefined}>
+            <Rama nivel={hijo.nivel} />
+            <IconoDestino href={hijo.href} />
+            <span className="flex-1">{hijo.etiqueta}</span>
+            {esRutaActiva(pathname, hijo.href) && <Check className="size-4 text-generico" aria-hidden="true" />}
+          </Link>
+        </Menu.Item>
+      ))}
+    </Fragment>
+  ));
+}
+
+/** Configuración: un engrane junto a la foto de perfil (escritorio). */
+function MenuEngrane({ seccion, pathname }) {
+  if (!seccion) return null;
+  const activa = seccionActiva(pathname, seccion);
+  return (
+    <Menu.Root modal={false}>
+      <Menu.Trigger
+        aria-label={seccion.etiqueta}
+        title={seccion.etiqueta}
+        className={`hidden size-10 items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring lg:flex ${
+          activa
+            ? "bg-generico text-white hover:bg-generico-hover data-[state=open]:bg-generico-hover"
+            : "text-gray-700 hover:bg-gray-100 hover:text-gray-900 data-[state=open]:bg-gray-100"
+        }`}
+      >
+        <Settings className="size-5" aria-hidden="true" />
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Content align="end" sideOffset={8} className={estiloMenu}>
+          <Menu.Label className="px-3 pb-1 pt-2 text-sm font-semibold text-gray-900">{seccion.etiqueta}</Menu.Label>
+          <OpcionesSubmenu seccion={seccion} pathname={pathname} />
+        </Menu.Content>
+      </Menu.Portal>
+    </Menu.Root>
   );
 }
 
@@ -112,32 +173,16 @@ function Pestana({ seccion, pathname }) {
 
   return (
     <Menu.Root modal={false}>
-      <Menu.Trigger className={`${clase} data-[state=open]:bg-gray-100 ${activa ? "data-[state=open]:bg-generico-hover" : ""}`}>
+      {/* Abierta: la activa se oscurece (sigue con texto blanco); las demás, fondo claro.
+          Antes la activa tomaba las dos clases y quedaba beige con letra blanca. */}
+      <Menu.Trigger className={`${clase} ${activa ? "data-[state=open]:bg-generico-hover" : "data-[state=open]:bg-gray-100"}`}>
         <Icono className="hidden size-4 xl:block" strokeWidth={2} aria-hidden="true" />
         {seccion.etiqueta}
         <ChevronDown className="size-3.5 opacity-70" aria-hidden="true" />
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Content align="start" sideOffset={8} className={estiloMenu}>
-          {porGrupo(seccion.hijos).map((grupo, i) => (
-            <Fragment key={grupo.nombre || i}>
-              {i > 0 && <Menu.Separator className="my-1.5 h-px bg-gray-100" />}
-              {grupo.nombre && (
-                <Menu.Label className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                  {grupo.nombre}
-                </Menu.Label>
-              )}
-              {grupo.items.map((hijo) => (
-                <Menu.Item key={hijo.href} asChild>
-                  <Link href={hijo.href} className={estiloOpcion} aria-current={esRutaActiva(pathname, hijo.href) ? "page" : undefined}>
-                    <Rama nivel={hijo.nivel} />
-                    <span className="flex-1">{hijo.etiqueta}</span>
-                    {esRutaActiva(pathname, hijo.href) && <Check className="size-4 text-generico" aria-hidden="true" />}
-                  </Link>
-                </Menu.Item>
-              ))}
-            </Fragment>
-          ))}
+          <OpcionesSubmenu seccion={seccion} pathname={pathname} />
         </Menu.Content>
       </Menu.Portal>
     </Menu.Root>
@@ -259,6 +304,7 @@ function PanelMovil({ menu, acciones, pathname }) {
       >
         {Icono && <Icono className="size-4 shrink-0" aria-hidden="true" />}
         <Rama nivel={rama} />
+        {nivel > 0 && <IconoDestino href={href} activo={activo} />}
         {etiqueta}
       </Link>
     );
@@ -355,12 +401,15 @@ export default function BarraSuperior({ breadcrumbs = [] }) {
           </span>
         </Link>
         <nav className="ml-1 hidden items-center gap-0.5 lg:flex xl:ml-2 xl:gap-1" aria-label="Principal">
-          {menu.map((seccion) => (
-            <Pestana key={seccion.id} seccion={seccion} pathname={router.pathname} />
-          ))}
+          {menu
+            .filter((seccion) => seccion.lugar !== "engrane")
+            .map((seccion) => (
+              <Pestana key={seccion.id} seccion={seccion} pathname={router.pathname} />
+            ))}
         </nav>
         <div className="flex-1" />
         <BotonRegistrar acciones={acciones} />
+        <MenuEngrane seccion={menu.find((seccion) => seccion.lugar === "engrane")} pathname={router.pathname} />
         <MenuUsuario />
       </div>
       {/* Una sola miga («Inicio») no orienta a nadie: solo con dos o más. */}

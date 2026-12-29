@@ -348,6 +348,16 @@
   padding: 0.375rem 0.75rem;
 }
 
+/* Reportes: sus recuadros (filtros, resumen, desgloses) usan bg-background, que en
+   el diseño nuevo es el mismo crema del fondo de la página y los dejaba «sin
+   fondo». Dentro de la página, background vuelve a blanco, como los filtros y
+   tarjetas de Historial (bg-white). fondo-blanco hace lo mismo en una tarjeta suelta
+   (la tabla de Proveedores). */
+[data-diseno="nuevo"] [data-ui="pagina-reportes"],
+[data-diseno="nuevo"] [data-ui="fondo-blanco"] {
+  --background: #ffffff;
+}
+
 /* Pie de los filtros de Registros: en el celular, la nota arriba y los botones debajo */
 [data-diseno="nuevo"] [data-ui="pie-filtros"] {
   flex-wrap: wrap;

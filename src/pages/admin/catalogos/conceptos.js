@@ -14,6 +14,7 @@ import {
   PlusIcon,
   LockClosedIcon,
 } from '@heroicons/react/24/outline';
+import IconoPagina from "../../../components/layout/disenoNuevo/IconoPagina";
 
 // Importar/Exportar está centralizado en "Gestión de Catálogos".
 // Se oculta el botón aquí para no duplicar el flujo (poner en true para reactivarlo).
@@ -155,7 +156,7 @@ export default function ConceptosPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Conceptos</h1>
+            <h1 className="text-2xl font-bold text-gray-900"><IconoPagina className="mr-3" />Conceptos</h1>
             <p className="mt-1 text-sm text-gray-600">
               Gestiona los conceptos para categorizar transacciones
             </p>

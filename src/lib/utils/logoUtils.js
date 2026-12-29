@@ -112,15 +112,19 @@ export const imageToBase64NoCORS = (imageUrl) => {
 /**
  * Draw "EYS" initials as fallback logo in PDF header
  */
-const drawEYSFallback = (doc, x, y, maxHeight) => {
-  const boxW = 30;
+// `colores` ({ fondo, texto } en RGB): sin ellos, el de siempre (blanco, para una
+// cabecera de color). El PDF ejecutivo, de cabecera blanca, pasa beige y tinta.
+const drawEYSFallback = (doc, x, y, maxHeight, colores = null) => {
+  const boxW = colores ? maxHeight * 2 : 30;
   const boxH = maxHeight;
-  doc.setFillColor(255, 255, 255, 0.15);
-  doc.roundedRect(x, y, boxW, boxH, 3, 3, 'F');
-  doc.setFontSize(16);
-  doc.setTextColor(255, 255, 255);
+  if (colores) doc.setFillColor(...colores.fondo);
+  else doc.setFillColor(255, 255, 255, 0.15);
+  doc.roundedRect(x, y, boxW, boxH, colores ? 2 : 3, colores ? 2 : 3, 'F');
+  doc.setFontSize(colores ? maxHeight * 0.9 : 16);
+  if (colores) doc.setTextColor(...colores.texto);
+  else doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
-  doc.text('EYS', x + boxW / 2, y + boxH / 2 + 3, { align: 'center' });
+  doc.text('EYS', x + boxW / 2, y + boxH / 2 + (colores ? maxHeight * 0.13 : 3), { align: 'center' });
 };
 
 /**
@@ -131,9 +135,9 @@ const drawEYSFallback = (doc, x, y, maxHeight) => {
  * @param {number} maxHeight - Maximum height for the logo
  * @param {string|null} logoUrl - Firebase Storage URL for the logo (optional)
  */
-export const addLogoToPDF = async (doc, x = 15, y = 8, maxHeight = 25, logoUrl = null, maxWidth = null) => {
+export const addLogoToPDF = async (doc, x = 15, y = 8, maxHeight = 25, logoUrl = null, maxWidth = null, coloresRespaldo = null) => {
   if (!logoUrl) {
-    drawEYSFallback(doc, x, y, maxHeight);
+    drawEYSFallback(doc, x, y, maxHeight, coloresRespaldo);
     return false;
   }
 
@@ -161,7 +165,7 @@ export const addLogoToPDF = async (doc, x = 15, y = 8, maxHeight = 25, logoUrl =
     return true;
   } catch (error) {
     console.warn('Could not load logo image, using EYS fallback:', error.message);
-    drawEYSFallback(doc, x, y, maxHeight);
+    drawEYSFallback(doc, x, y, maxHeight, coloresRespaldo);
     return false;
   }
 };
