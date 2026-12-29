@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { XMarkIcon, ArrowDownTrayIcon } from '@heroicons/react/24/outline';
+import { useConfirmar } from "../ui/Confirmar";
 
 export default function TransactionCsvImportModal({ 
   isOpen, 
@@ -9,6 +10,7 @@ export default function TransactionCsvImportModal({
   type = "entrada",
   tenantId 
 }) {
+  const { avisar } = useConfirmar();
   const [file, setFile] = useState(null);
   const [isImporting, setIsImporting] = useState(false);
   const [importResults, setImportResults] = useState(null);
@@ -45,12 +47,12 @@ export default function TransactionCsvImportModal({
 
   const handleImport = async () => {
     if (!file) {
-      alert('Por favor selecciona un archivo');
+      avisar({ tipo: "info", titulo: "Falta el archivo", mensaje: "Selecciona un archivo CSV para importar." });
       return;
     }
 
     if (!tenantId) {
-      alert('Error: No se ha identificado el tenant. Por favor recarga la página.');
+      avisar({ titulo: "No se identificó el negocio", mensaje: "Recarga la página e inténtalo de nuevo." });
       return;
     }
 

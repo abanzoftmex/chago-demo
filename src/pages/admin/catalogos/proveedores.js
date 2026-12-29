@@ -13,6 +13,9 @@ import {
   EyeIcon,
   ArrowUpOnSquareIcon
 } from '@heroicons/react/24/outline';
+import IconoPagina from "../../../components/layout/disenoNuevo/IconoPagina";
+import ConfirmDialog from "../../../components/ui/ConfirmDialog";
+import { useDisenoNuevo } from "../../../lib/hooks/useDisenoNuevo";
 
 // Importar/Exportar está centralizado en "Gestión de Catálogos".
 // Se oculta el botón aquí para no duplicar el flujo (poner en true para reactivarlo).
@@ -34,6 +37,7 @@ const Proveedores = () => {
   
   const { success, error } = useToast();
   const { user, userRole, tenantInfo } = useAuth();
+  const disenoNuevo = useDisenoNuevo();
   const tenantId = useMemo(() => tenantInfo?.id, [tenantInfo?.id]);
   const itemsPerPage = 10;
 
@@ -156,63 +160,23 @@ const Proveedores = () => {
     );
   }
 
-  return (
-    <AdminLayout 
-      title="Catálogo de Proveedores" 
-      breadcrumbs={[
-        { name: 'Dashboard', href: '/admin/dashboard' },
-        { name: 'Catálogos' },
-        { name: 'Proveedores' }
-      ]}
-    >
-      <div className="bg-background rounded-lg border border-border">
-        {/* Header */}
-        <div className="p-6 border-b border-border">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h2 className="text-xl font-semibold text-foreground">
-                Gestión de Proveedores
-              </h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                {filteredProviders.length} proveedor{filteredProviders.length !== 1 ? 'es' : ''} encontrado{filteredProviders.length !== 1 ? 's' : ''}
-              </p>
-            </div>
-            
-            <div className="flex space-x-3">
-              {SHOW_CATALOG_IMPORT && (
-                <button
-                  onClick={() => setIsCsvModalOpen(true)}
-                  className="inline-flex items-center px-4 py-2 border border-red-300 rounded-md shadow-sm text-sm font-medium text-red-700 bg-red-50 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
-                >
-                  <ArrowUpOnSquareIcon className="h-5 w-5 mr-1.5" />
-                  Importar CSV
-                </button>
-              )}
-              <button
-                onClick={handleCreateProvider}
-                className="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors"
-              >
-                <PlusIcon className="h-4 w-4 mr-1.5" />
-                Nuevo Proveedor
-              </button>
-            </div>
-          </div>
-
-          {/* Search */}
-          <div className="mt-4">
-            <div className="relative">
+  // Buscador y tabla: los mismos en los dos diseños; cambia cómo se acomodan.
+  const campoBusqueda = (
+    <div className="relative">
               <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
                 type="text"
+                id="buscar-proveedor"
                 placeholder="Buscar por nombre, RFC, teléfono o dirección..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 border border-border rounded-md bg-background text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
               />
             </div>
-          </div>
-        </div>
+  );
 
+  const tablaProveedores = (
+    <>
         {/* Table */}
         <div className="overflow-x-auto">
           <table className="w-full">
@@ -375,42 +339,23 @@ const Proveedores = () => {
             </div>
           </div>
         )}
-      </div>
+    </>
+  );
 
-      {/* Delete Confirmation Modal */}
-      {showDeleteModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50">
-          <div className="bg-background rounded-lg p-6 max-w-md w-full mx-4">
-            <h3 className="text-lg font-medium text-foreground mb-4">
-              Confirmar eliminación
-            </h3>
-            <p className="text-muted-foreground mb-6">
-              ¿Estás seguro de que deseas eliminar el proveedor: {selectedProvider?.name}? 
-              Esta acción no se puede deshacer.
-            </p>
-            <div className="flex justify-end space-x-3">
-              <button
-                onClick={() => {
-                  setShowDeleteModal(false);
-                  setSelectedProvider(null);
-                }}
-                disabled={deleting}
-                className="px-4 py-2 text-sm border border-border rounded-md hover:bg-muted disabled:opacity-50"
-              >
-                Cancelar
-              </button>
-              <button
-                onClick={handleDelete}
-                disabled={deleting}
-                className="px-4 py-2 text-sm bg-red-600 text-white rounded-md hover:bg-red-700 disabled:opacity-50"
-              >
-                {deleting ? 'Eliminando...' : 'Eliminar'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+  const breadcrumbs = [
+    { name: 'Dashboard', href: '/admin/dashboard' },
+    { name: 'Catálogos' },
+    { name: 'Proveedores' }
+  ];
 
+  const cerrarBorrar = () => {
+    setShowDeleteModal(false);
+    setSelectedProvider(null);
+  };
+
+  // Detalle, formulario y carga CSV: iguales en los dos diseños.
+  const detalleYFormularios = (
+    <>
       {/* Detail Modal */}
       {showDetailModal && selectedProvider && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50">
@@ -528,6 +473,144 @@ const Proveedores = () => {
         onClose={() => setIsCsvModalOpen(false)}
         onSuccess={handleCsvImportSuccess}
       />
+    </>
+  );
+
+  // Diseño nuevo: como las demás listas de Catálogos (Generales, Conceptos…):
+  // título con su acción, buscador en su tarjeta y el listado debajo.
+  if (disenoNuevo) {
+    return (
+      <AdminLayout title="Proveedores" breadcrumbs={breadcrumbs}>
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900"><IconoPagina className="mr-3" />Proveedores</h1>
+              <p className="mt-1 text-sm text-gray-600">
+                Gestiona los proveedores de tus salidas · {filteredProviders.length} proveedor{filteredProviders.length !== 1 ? 'es' : ''}
+              </p>
+            </div>
+            <div className="mt-4 sm:mt-0 flex space-x-3">
+              <button
+                onClick={handleCreateProvider}
+                className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+              >
+                <PlusIcon className="h-5 w-5 mr-1.5" />
+                Nuevo Proveedor
+              </button>
+            </div>
+          </div>
+
+          <div className="bg-white p-4 rounded-lg shadow">
+            <label htmlFor="buscar-proveedor" className="block text-sm font-medium text-gray-700 mb-1">
+              Buscar
+            </label>
+            {campoBusqueda}
+          </div>
+
+          <div data-ui="fondo-blanco" className="bg-white shadow rounded-lg overflow-hidden">
+            {tablaProveedores}
+          </div>
+        </div>
+
+        <ConfirmDialog
+          isOpen={showDeleteModal}
+          type="confirm"
+          title="Eliminar proveedor"
+          message={`¿Seguro que quieres eliminar el proveedor «${selectedProvider?.name || ""}»? Esta acción no se puede deshacer.`}
+          confirmLabel={deleting ? "Eliminando..." : "Eliminar"}
+          onConfirm={handleDelete}
+          onClose={() => !deleting && cerrarBorrar()}
+        />
+        {detalleYFormularios}
+      </AdminLayout>
+    );
+  }
+
+  return (
+    <AdminLayout 
+      title="Catálogo de Proveedores" 
+      breadcrumbs={[
+        { name: 'Dashboard', href: '/admin/dashboard' },
+        { name: 'Catálogos' },
+        { name: 'Proveedores' }
+      ]}
+    >
+      <div className="bg-background rounded-lg border border-border">
+        {/* Header */}
+        <div className="p-6 border-b border-border">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-semibold text-foreground">
+                <IconoPagina className="mr-3" />
+                Gestión de Proveedores
+              </h2>
+              <p className="text-sm text-muted-foreground mt-1">
+                {filteredProviders.length} proveedor{filteredProviders.length !== 1 ? 'es' : ''} encontrado{filteredProviders.length !== 1 ? 's' : ''}
+              </p>
+            </div>
+            
+            <div className="flex space-x-3">
+              {SHOW_CATALOG_IMPORT && (
+                <button
+                  onClick={() => setIsCsvModalOpen(true)}
+                  className="inline-flex items-center px-4 py-2 border border-red-300 rounded-md shadow-sm text-sm font-medium text-red-700 bg-red-50 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                >
+                  <ArrowUpOnSquareIcon className="h-5 w-5 mr-1.5" />
+                  Importar CSV
+                </button>
+              )}
+              <button
+                onClick={handleCreateProvider}
+                className="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors"
+              >
+                <PlusIcon className="h-4 w-4 mr-1.5" />
+                Nuevo Proveedor
+              </button>
+            </div>
+          </div>
+
+          {/* Search */}
+          <div className="mt-4">{campoBusqueda}</div>
+        </div>
+
+        {tablaProveedores}
+      </div>
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50">
+          <div className="bg-background rounded-lg p-6 max-w-md w-full mx-4">
+            <h3 className="text-lg font-medium text-foreground mb-4">
+              Confirmar eliminación
+            </h3>
+            <p className="text-muted-foreground mb-6">
+              ¿Estás seguro de que deseas eliminar el proveedor: {selectedProvider?.name}? 
+              Esta acción no se puede deshacer.
+            </p>
+            <div className="flex justify-end space-x-3">
+              <button
+                onClick={() => {
+                  setShowDeleteModal(false);
+                  setSelectedProvider(null);
+                }}
+                disabled={deleting}
+                className="px-4 py-2 text-sm border border-border rounded-md hover:bg-muted disabled:opacity-50"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={handleDelete}
+                disabled={deleting}
+                className="px-4 py-2 text-sm bg-red-600 text-white rounded-md hover:bg-red-700 disabled:opacity-50"
+              >
+                {deleting ? 'Eliminando...' : 'Eliminar'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {detalleYFormularios}
     </AdminLayout>
   );
 };

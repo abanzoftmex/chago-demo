@@ -27,6 +27,7 @@ import { ChevronRight } from "lucide-react";
 import { RotateCcw } from "lucide-react";
 import { BarChart3 } from "lucide-react";
 import { StickyNote } from "lucide-react";
+import IconoPagina from "../../../components/layout/disenoNuevo/IconoPagina";
 
 
 const LogsPage = () => {
@@ -464,7 +465,7 @@ const LogsPage = () => {
       <AdminLayout>
       <div data-ui="contenedor-pagina" className="w-full px-4 py-8">
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold">Registros de Actividad</h1>
+          <h1 className="text-2xl font-bold"><IconoPagina className="mr-3" />Registros de Actividad</h1>
         </div>
 
         {error && (

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { menuDisenoNuevo, seccionActiva, esRutaActiva, accionesRegistrar, normalizarMigas } from '../../src/lib/navegacion.js';
+import { menuDisenoNuevo, seccionActiva, esRutaActiva, accionesRegistrar, normalizarMigas, paginaDeRuta } from '../../src/lib/navegacion.js';
 
 
 const todos = () => true;
@@ -29,7 +29,8 @@ test('el menú nuevo lleva a los mismos destinos que el Sidebar (y no a otros)',
     const redirige = readFileSync(new URL('../../src/pages/admin/configuracion.js', import.meta.url), 'utf8');
     assert.match(redirige, /router\.replace\("\/admin\/configuracion\/correos-notificacion"\)/);
     assert.ok(delNuevo.has('/admin/configuracion/correos-notificacion'));
-    assert.deepEqual([...delNuevo].filter((r) => !delSidebar.has(r)), []);
+    // Pantallas que solo existen en el diseño nuevo (el Sidebar de siempre no cambia).
+    assert.deepEqual([...delNuevo].filter((r) => !delSidebar.has(r)), ['/admin/catalogos/cuentas']);
 });
 
 test('sin permisos solo queda Hoy (como el Dashboard del Sidebar)', () => {
@@ -47,6 +48,7 @@ test('cada destino exige el mismo permiso que en el Sidebar', () => {
         '/admin/reportes': 'canViewReports',
         '/admin/analisis-ia': 'canViewAnalisisIA',
         '/admin/catalogos/proveedores': 'canManageProviders',
+        '/admin/catalogos/cuentas': 'canManageConcepts',
         '/admin/catalogos/generales': 'canManageConcepts',
         '/admin/catalogos/conceptos': 'canManageConcepts',
         '/admin/catalogos/subconceptos': 'canManageDescriptions',
@@ -72,8 +74,14 @@ test('Catálogos y Configuración van separados; General → Concepto → Subcon
     const arbol = catalogos.filter((h) => h.nivel !== undefined);
     assert.deepEqual(arbol.map((h) => [h.etiqueta, h.nivel]), [['Generales', 0], ['Conceptos', 1], ['Subconceptos', 2]]);
     assert.ok(arbol.every((h) => h.grupo === arbol[0].grupo), 'el árbol va en un solo grupo, uno debajo del otro');
-    const configuracion = menu.find((s) => s.id === 'configuracion').hijos.map((h) => h.href);
-    assert.ok(configuracion.includes('/admin/usuarios') && !configuracion.some((h) => h.startsWith('/admin/catalogos/')));
+    const grupoArbol = catalogos.filter((h) => h.grupo === arbol[0].grupo);
+    assert.equal(grupoArbol[0].href, '/admin/catalogos/cuentas', 'el Catálogo de cuentas encabeza el árbol');
+    const configuracion = menu.find((s) => s.id === 'configuracion');
+    const deConfiguracion = configuracion.hijos.map((h) => h.href);
+    assert.ok(!deConfiguracion.some((h) => h.startsWith('/admin/catalogos/')));
+    assert.ok(catalogos.some((h) => h.href === '/admin/usuarios'), 'Usuarios va en Catálogos');
+    assert.ok(!deConfiguracion.includes('/admin/usuarios'));
+    assert.equal(configuracion.lugar, 'engrane', 'Configuración va como engrane junto al perfil');
 });
 
 test('Dev Tools solo en desarrollo', () => {
@@ -113,4 +121,25 @@ test('migas: aceptan name o label, sin enlaces muertos; la última es la página
     ]);
     assert.deepEqual(normalizarMigas([{ href: '/x' }, null]), []);
     assert.deepEqual(normalizarMigas(), []);
+});
+
+test('cada destino del menú tiene su icono, el mismo de su página', () => {
+    const iconos = readFileSync(new URL('../../src/components/layout/disenoNuevo/IconoPagina.js', import.meta.url), 'utf8');
+    for (const seccion of menuDisenoNuevo(todos, { desarrollo: true })) {
+        for (const hijo of seccion.hijos || []) {
+            assert.ok(hijo.icono, `${hijo.href} sin icono`);
+            assert.equal(hijo.icono, paginaDeRuta(hijo.href).icono);
+            assert.match(iconos, new RegExp(`\\b${hijo.icono}:`), `falta el componente de «${hijo.icono}»`);
+        }
+    }
+});
+
+test('las subpáginas heredan el icono y el color de su ruta', () => {
+    assert.deepEqual(paginaDeRuta('/admin/transacciones/recurrentes/editar/[id]'), { icono: 'salidasRecurrentes', tipo: 'salida' });
+    assert.deepEqual(paginaDeRuta('/admin/transacciones/entradas-recurrentes/nuevo'), { icono: 'entradasRecurrentes', tipo: 'entrada' });
+    assert.deepEqual(paginaDeRuta('/admin/transacciones/detalle/[id]'), { icono: 'movimiento', tipo: 'generico' });
+    assert.deepEqual(paginaDeRuta('/admin/analisis-ia'), { icono: 'analisis', tipo: 'ia' });
+    // «entradas» no se confunde con «entradas-recurrentes» (ni al revés)
+    assert.equal(paginaDeRuta('/admin/transacciones/entradas').icono, 'entradas');
+    assert.equal(paginaDeRuta('/admin/no-existe'), null);
 });

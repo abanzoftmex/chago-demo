@@ -7,6 +7,7 @@ import { transactionService } from "../../../lib/services/transactionService";
 import { reportService } from "../../../lib/services/reportService";
 import { useAuth } from "../../../context/AuthContextMultiTenant";
 import { useToast } from "../../../components/ui/Toast";
+import IconoPagina from "../../../components/layout/disenoNuevo/IconoPagina";
 
 const DevTools = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -134,7 +135,9 @@ const DevTools = () => {
       <div className="bg-white border border-gray-200 rounded-2xl p-6 max-w-3xl">
         <div className="mb-6">
           <h2 className="text-2xl font-bold text-gray-900 flex items-center">
-            🛠️ Herramientas de Desarrollo
+            <IconoPagina className="mr-3" />
+            <span data-ui="oculto-nuevo">🛠️&nbsp;</span>
+            Herramientas de Desarrollo
           </h2>
           <p className="text-gray-600 mt-1">
             Herramientas útiles para desarrollo y testing. Solo disponibles en entorno de desarrollo.

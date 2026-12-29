@@ -1179,9 +1179,9 @@ export const reportService = {
   },
 
   // Enhanced PDF export with modern design
-  async exportToPDF(transactions, stats, filters, tenantId = null) {
+  async exportToPDF(transactions, stats, filters, tenantId = null, opciones = {}) {
     try {
-      // Use the enhanced PDF template
+      // Diseño ejecutivo (lib/pdf/reporteEjecutivo.js); opciones: { nombreNegocio }
       const doc = await createEnhancedPDFReport(
         transactions,
         stats,
@@ -1190,7 +1190,8 @@ export const reportService = {
         providerService,
         generalService,
         subconceptService,
-        tenantId
+        tenantId,
+        opciones
       );
 
       // Generate filename with better naming

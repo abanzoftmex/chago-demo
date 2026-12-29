@@ -371,6 +371,7 @@ export const canAccessRoute = (userRole, routePath, useTenantPermissions = true)
     "/admin/transacciones/historial": "canViewHistorial",
     "/admin/catalogos/proveedores": "canManageProviders",
     "/admin/catalogos/conceptos": "canManageConcepts",
+    "/admin/catalogos/cuentas": "canManageConcepts",
     "/admin/catalogos/descripciones": "canManageDescriptions",
     "/admin/catalogos/generales": "canManageGenerales",
     "/admin/catalogos/subconceptos": "canManageSubconcepts",

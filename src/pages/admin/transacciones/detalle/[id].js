@@ -39,6 +39,7 @@ import {
   Banknote,
   Clock,
 } from "lucide-react";
+import { useConfirmar } from "../../../../components/ui/Confirmar";
 
 // Modal component for displaying provider details
 const ProviderDetailsModal = ({ isOpen, onClose, provider }) => {
@@ -139,6 +140,7 @@ const TransactionDetail = () => {
   const router = useRouter();
   const { id } = router.query;
   const { user, userRole, tenantInfo } = useAuth();
+  const { confirmar } = useConfirmar();
   const disenoNuevo = useDisenoNuevo();
   // Diseño nuevo: cada clic en «Registrar pago» de arriba abre el formulario de PaymentManager.
   const [abrirPago, setAbrirPago] = useState(0);
@@ -186,9 +188,11 @@ const TransactionDetail = () => {
       return;
     }
 
-    if (!confirm("¿Estás seguro de que deseas eliminar esta transacción? Esta acción no se puede deshacer.")) {
-      return;
-    }
+    const seguro = await confirmar({
+      titulo: "Eliminar transacción",
+      mensaje: "¿Seguro que quieres eliminar esta transacción? Esta acción no se puede deshacer.",
+    });
+    if (!seguro) return;
 
     try {
       setDeleting(true);

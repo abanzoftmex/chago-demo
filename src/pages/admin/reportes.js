@@ -48,6 +48,7 @@ import {
 import Select from "react-select";
 import DatePicker, { registerLocale } from "react-datepicker";
 import { es } from "date-fns/locale";
+import { FileSpreadsheet, FileText } from "lucide-react";
 
 registerLocale("es", es);
 
@@ -737,7 +738,8 @@ const Reportes = () => {
         transactions,
         stats,
         filters,
-        tenantId
+        tenantId,
+        { nombreNegocio: tenantInfo?.nombreEmpresa || "" }
       );
       success(`Reporte exportado a PDF: ${filename}`);
     } catch (err) {
@@ -945,7 +947,7 @@ const Reportes = () => {
         { name: "Reportes" },
       ]}
     >
-      <div className="space-y-6">
+      <div data-ui="pagina-reportes" className="space-y-6">
         {disenoNuevo && <EncabezadoPagina titulo="Reportes" descripcion={reportPeriodLabel} />}
         {/* Filters Section */}
         <div className="bg-background rounded-lg border border-border p-6">
@@ -1141,6 +1143,30 @@ const Reportes = () => {
               {loading ? "Generando..." : "Generar Reporte"}
             </Button>
 
+            {disenoNuevo ? (
+              // Diseño nuevo: cada exportación con el color e icono de su formato
+              // (verde de Excel, rojo de PDF) para reconocerlas de un vistazo.
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={exportToExcel}
+                  disabled={!stats || exporting}
+                  className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#217346] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#185c37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#217346] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <FileSpreadsheet className="size-4" aria-hidden="true" />
+                  {exporting ? "Exportando..." : "Exportar Excel"}
+                </button>
+                <button
+                  type="button"
+                  onClick={exportToPDF}
+                  disabled={!stats || exporting}
+                  className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#d93025] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#b3261e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d93025] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <FileText className="size-4" aria-hidden="true" />
+                  {exporting ? "Exportando..." : "Exportar PDF"}
+                </button>
+              </div>
+            ) : (
             <div className="flex space-x-2">
               <Button
                 onClick={exportToExcel}
@@ -1165,6 +1191,7 @@ const Reportes = () => {
                 {exporting ? "Exportando..." : "PDF"}
               </Button>
             </div>
+            )}
           </div>
         </div>
 

@@ -39,6 +39,7 @@ import {
   ArrowDownTrayIcon,
   ArrowUpTrayIcon,
 } from "@heroicons/react/24/outline";
+import { useConfirmar } from "../../../components/ui/Confirmar";
 
 const ITEMS_PER_PAGE = 20;
 
@@ -88,6 +89,7 @@ const SolicitudesPago = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [showImportModal, setShowImportModal] = useState(false);
   const { error: notifyError, success: notifySuccess } = useToast();
+  const { confirmar } = useConfirmar();
 
   // Check permissions based on user role in tenant
   const canManageTransactions = TENANT_ROLES && (tenantInfo?.role === TENANT_ROLES.ADMIN || tenantInfo?.role === TENANT_ROLES.CONTADOR);
@@ -263,9 +265,9 @@ const SolicitudesPago = () => {
       return;
     }
 
-    const confirmMessage = `¿Estás seguro de eliminar esta transacción?\n\nProveedor: ${getProviderLabel(transaction)}\nMonto: ${formatCurrencyMx(transaction.amount)}\nFecha: ${formatDate(transaction.date)}\n\nEsta acción no se puede deshacer.`;
+    const confirmMessage = `Proveedor: ${getProviderLabel(transaction)}\nMonto: ${formatCurrencyMx(transaction.amount)}\nFecha: ${formatDate(transaction.date)}\n\nEsta acción no se puede deshacer.`;
 
-    if (window.confirm(confirmMessage)) {
+    if (await confirmar({ titulo: "¿Eliminar esta transacción?", mensaje: confirmMessage })) {
       try {
         await transactionService.delete(
           transaction.id,

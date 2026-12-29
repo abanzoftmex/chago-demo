@@ -3,6 +3,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import "@/styles/diseno-nuevo.css";
 import { AuthProvider } from "../context/AuthContextMultiTenant";
 import { ToastProvider } from "../components/ui/Toast";
+import { ConfirmarProvider } from "../components/ui/Confirmar";
 import ErrorBoundary from "../components/ErrorBoundary";
 import AvisoVersionNueva from "../components/AvisoVersionNueva";
 
@@ -14,7 +15,10 @@ export default function App({ Component, pageProps }) {
     <ErrorBoundary>
       <AuthProvider>
         <ToastProvider>
-          <Component {...pageProps} />
+          {/* confirmar() / avisar(): diálogos de la app en lugar de confirm()/alert() */}
+          <ConfirmarProvider>
+            <Component {...pageProps} />
+          </ConfirmarProvider>
         </ToastProvider>
       </AuthProvider>
       <AvisoVersionNueva />
